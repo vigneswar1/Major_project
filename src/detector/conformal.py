@@ -55,6 +55,25 @@ def conformal_pvalue(calibration_scores, score: float) -> float:
     return float((1 + int(np.sum(arr >= score))) / (arr.size + 1))
 
 
+def smoothed_pvalue(calibration_scores, score: float, u: float) -> float:
+    """Vovk smoothed conformal p-value with a randomised tie-break ``u`` in ``[0, 1)``.
+
+    ``p = (gt + u * (eq + 1)) / (n + 1)`` where ``gt`` counts calibration scores strictly above
+    ``score`` and ``eq`` counts exact ties.  The tie-break removes the degenerate pileup of many
+    rows at the same score (which collapsed the v1 ellipsoid_mondrian AUC to 0.18); ``u`` should be
+    drawn deterministically per node (e.g. seeded by ``(seed, node_id)``) for reproducibility.
+    """
+    arr = np.asarray(calibration_scores, dtype=np.float64).ravel()
+    arr = arr[np.isfinite(arr)]
+    n = arr.size
+    if n == 0:
+        return 1.0
+    u = float(np.clip(u, 0.0, 1.0 - 1e-12))
+    gt = int(np.sum(arr > score))
+    eq = int(np.sum(arr == score))
+    return float((gt + u * (eq + 1)) / (n + 1))
+
+
 @dataclass
 class ThresholdModel:
     """A threshold per identity plus the pooled/global fallback."""

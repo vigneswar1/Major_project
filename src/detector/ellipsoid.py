@@ -21,13 +21,21 @@ POOL_KEY = "__pool__"
 
 
 def _ledoit_wolf(Z: np.ndarray):
-    """(mean, covariance) with Ledoit-Wolf shrinkage; falls back to a diagonal model for tiny n."""
+    """(mean, covariance) with Ledoit-Wolf shrinkage; falls back to a diagonal model for tiny n.
+
+    v2: an isotropic variance floor (``config.COVARIANCE_FLOOR * I``) is added to the shrunken
+    covariance before it is used.  Near-zero-variance identities (lsof, sleep, vmstat) invert a
+    cosingly ill-conditioned matrix and explode Mahalanobis distances on microscopic jitter; the
+    floor bounds that and is fixed in config before the test set is inspected.
+    """
     from sklearn.covariance import ledoit_wolf
 
     mu = Z.mean(axis=0)
+    dim = Z.shape[1]
     if len(Z) < 2:
-        return mu, np.eye(Z.shape[1]) * config.RADIUS_FLOOR
+        return mu, np.eye(dim) * config.RADIUS_FLOOR
     cov, _ = ledoit_wolf(Z, assume_centered=False)
+    cov = cov + config.COVARIANCE_FLOOR * np.eye(dim)
     return mu, cov
 
 
@@ -119,27 +127,58 @@ def score_ellipsoids(embeddings, identities, model: EllipsoidModel) -> dict:
 def calibrate(model: EllipsoidModel, embeddings, identities,
               alpha: float = config.ALPHA,
               min_samples: int = config.MIN_IDENTITY_SAMPLES,
-              shrink_k: float = 0.0) -> dict:
-    """Calibrate Mondrian thresholds on the ellipsoid score of the SAME rows it will score.
+              min_cal_samples: int = config.MIN_CAL_SAMPLES,
+              shrink_k: float = 0.0,
+              rng: np.random.Generator | None = None) -> dict:
+    """Calibrate Mondrian thresholds + smoothed conformal p-values on the SAME score they score.
 
-    Returns a dict with the per-row calibration scores, the threshold model, and per-row
-    conformal p-values (used by the optional soft identity check).
+    v2 changes:
+      * thresholds use ``min_cal_samples`` (not the fit threshold ``min_samples``) so that
+        ``1/(n+1) < ALPHA`` holds for every per-identity group that gets its own threshold;
+      * the per-row p-value is the Vovk **smoothed** conformal p-value with a deterministic
+        tie-break, eliminating the exact-1.0 pileup that collapsed the v1 AUC;
+      * the returned dict carries every column the v2 ablation needs: ``mahal_raw`` (raw
+        Mahalanobis distance), ``ratio_score`` (``d / q_c``, kept for v1 comparison), ``p_value``,
+        ``score`` (``1 - p_value``, the unified cross-identity ranking), and ``flagged``.
+
+    The p-value group and the threshold group are the same group (same ``min_cal_samples``), so a
+    per-identity covariance is never scored against a pooled threshold on a mismatched scale.
     """
     scored = score_ellipsoids(embeddings, identities, model)
-    thresholds = conformal.fit_thresholds(scored["distance"], identities, alpha=alpha,
-                                         min_samples=min_samples, shrink_k=shrink_k)
-    # Per-row p-value under the row's own identity group (needed for the soft identity check).
+    distance = scored["distance"]
     ids = np.asarray(identities, dtype=object)
-    scores = scored["distance"]
-    pvalues = np.ones(len(scores), dtype=np.float64)
+    thresholds = conformal.fit_thresholds(distance, ids, alpha=alpha,
+                                          min_samples=min_cal_samples, shrink_k=shrink_k)
+    limits = thresholds.array_for(ids)
+
+    rng = rng or np.random.default_rng(config.ATTACK_RNG_SEED)
+    smoothed = config.SMOOTHED_CONFORMAL
+    pvalues = np.ones(len(distance), dtype=np.float64)
     for identity in np.unique(ids):
         mask = ids == identity
-        group = scores[mask]
-        if group.size < min_samples:
-            group = scores                                  # pooled
-        pvalues[mask] = [(1 + int(np.sum(group >= s))) / (group.size + 1) for s in scores[mask]]
-    return {"scores": scores, "thresholds": thresholds, "pvalues": pvalues,
-            "used_pooled": scored["used_pooled"]}
+        group = distance[mask]
+        if group.size < min_cal_samples:
+            group = distance                                   # pooled calibration scores
+        for row_idx in np.flatnonzero(mask):
+            s = float(distance[row_idx])
+            if smoothed:
+                u = float(rng.uniform(0.0, 1.0))
+                pvalues[row_idx] = conformal.smoothed_pvalue(group, s, u)
+            else:
+                pvalues[row_idx] = conformal.conformal_pvalue(group, s)
+
+    ratio = distance / np.maximum(limits, config.RADIUS_FLOOR)
+    return {
+        "mahal_raw": distance,
+        "scores": distance,
+        "ratio_score": ratio,
+        "p_value": pvalues,
+        "score": 1.0 - pvalues,
+        "threshold": limits,
+        "flagged": pvalues <= alpha,
+        "thresholds": thresholds,
+        "used_pooled": scored["used_pooled"],
+    }
 
 
 def evaluate(model: EllipsoidModel, embeddings, identities, threshold_model) -> dict:

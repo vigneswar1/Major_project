@@ -21,7 +21,7 @@ from pathlib import Path
 # --------------------------------------------------------------------------------------
 PROJECT_SLUG = "hiws"
 PROJECT_NAME = "Hiding in Wide Spheres"
-CONFIG_VERSION = "2.0"
+CONFIG_VERSION = "2.1"   # v2 finalization: ellipsoid hardening + correct ball alert
 
 
 def _env_path(name: str, default: Path | str) -> Path:
@@ -138,6 +138,18 @@ RADIUS_FLOOR = 1e-6
 #: so the boundary sits at 1.0 by construction; named so no stage hardcodes it.
 FLAG_THRESHOLD = 1.0
 
+# --- v2 hardening: ellipsoid covariance floor + smoothed conformal (WP2) -------------------
+#: Isotropic variance floor added to each per-identity covariance before inversion.  Prevents
+#: near-zero-variance identities (lsof, sleep, vmstat) from exploding Mahalanobis distances on
+#: microscopic jitter.  Applied as ``Sigma_reg = Sigma_lw + COVARIANCE_FLOOR * I``.
+COVARIANCE_FLOOR = 1e-2
+#: Minimum calibration samples for a per-identity Mondrian threshold.  ``1/(n+1) < ALPHA`` must
+#: hold; at ALPHA=0.05, n >= 20 gives 1/21 = 0.0476 < 0.05.
+MIN_CAL_SAMPLES = 20
+#: Use the Vovk smoothed conformal p-value (randomised tie-break) instead of the plain rank
+#: p-value.  Eliminates the exact-1.0 tie pileup that collapsed the v1 ellipsoid_mondrian AUC.
+SMOOTHED_CONFORMAL = True
+
 # --------------------------------------------------------------------------------------
 # Chronology (AGENT_INSTRUCTIONS 2.2).  All values UTC, matching event timestamps.
 # Split boundaries are the ones used by the first attempt; they are FIXED, never tuned.
@@ -201,6 +213,10 @@ ATTACK_CANDIDATES = 8
 ATTACK_BEAM = 1
 #: Number of independent greedy restarts; the best trajectory is kept.
 ATTACK_RESTARTS = 1
+#: v2 (WP3): max baseline-flagged nodes attacked per identity, drawn as a deterministic stratified
+#: sample at s_norm quantiles.  v1 attacked only 1 node/identity; ~8 across 13-15 identities gives
+#: ~35-45 nodes/seed so the evasion rate is statistically meaningful.
+ATTACK_MAX_PER_IDENTITY = 8
 #: ``aware`` restricts the pool to the claimed identity; ``agnostic`` uses the whole benign pool.
 ATTACK_STRATEGIES = ("agnostic", "aware")
 ATTACK_RNG_SEED = 42
@@ -251,6 +267,9 @@ def config_dict() -> dict:
         "min_identity_samples": MIN_IDENTITY_SAMPLES,
         "min_observation_events": MIN_OBSERVATION_EVENTS,
         "covariance_estimator": COVARIANCE_ESTIMATOR,
+        "covariance_floor": COVARIANCE_FLOOR,
+        "min_cal_samples": MIN_CAL_SAMPLES,
+        "smoothed_conformal": SMOOTHED_CONFORMAL,
         "seeds": list(SEEDS),
         "primary_seed": PRIMARY_SEED,
         "split_windows": SPLIT_WINDOWS,
@@ -263,6 +282,7 @@ def config_dict() -> dict:
         "attack_budget_fracs": list(ATTACK_BUDGET_FRACS),
         "attack_budget_cap": ATTACK_BUDGET_CAP,
         "attack_candidates": ATTACK_CANDIDATES,
+        "attack_max_per_identity": ATTACK_MAX_PER_IDENTITY,
         "attack_beam": ATTACK_BEAM,
         "attack_restarts": ATTACK_RESTARTS,
         "attack_strategies": list(ATTACK_STRATEGIES),

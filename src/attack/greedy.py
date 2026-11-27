@@ -157,3 +157,19 @@ def attack_node(g: ExactPropagator, target: Target, pool: EdgePool, budgets,
             best_rows = rows
     assert best_rows is not None
     return best_rows
+
+
+def attack_prefix_incremental(g: ExactPropagator, target: Target, pool: EdgePool,
+                              budgets=config.ATTACK_FIXED_BUDGETS, candidates=config.ATTACK_CANDIDATES,
+                              strategy="agnostic", objective="ball",
+                              rng: np.random.Generator | None = None) -> list[AttackRow]:
+    """Greedy attack evaluated at **prefix-incremental** budgets on one trajectory.
+
+    The attack walks the budget grid in increasing order and records the score reached at each
+    budget, so budget ``b`` reuses the exact edit-set built by the earlier, smaller budgets
+    (``new_distance(b)`` is the score along one continuous greedy trajectory).  This is the
+    deterministic prefix-incremental evaluation WP3 requires: the budget-``b`` result is a strict
+    prefix of the budget-``b'`` trajectory for ``b <= b'``.
+    """
+    return attack_node(g, target, pool, budgets=budgets, candidates=candidates,
+                       strategy=strategy, objective=objective, beam=1, restarts=1, rng=rng)
