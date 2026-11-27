@@ -1,8 +1,14 @@
 # Project Context Dossier — *Hiding in Wide Spheres (HIWS)*
 
 **Repo:** `vigneswar1/Major_project` · **Branch:** `arena/6a7fb821-major-project` (from `main@878d787`)
-**Contents:** 7 Jupyter notebooks, no source tree, no README, no requirements, no paper.
-**Origin:** all notebooks were executed on Kaggle (Python 3.13.18, 4 vCPU, 31 GB RAM, **CPU-only** — `torch 2.11.0+cpu`, `CUDA available: False`).
+**Contents (refactored):** `src/` package (config/data/repr/detector/attack/eval/analysis/figures),
+`tests/` (115 tests, CPU-only, no data), 11 thin notebooks `notebooks/` (00 orchestrator + 01–10),
+`README.md`, `requirements.txt`, `KAGGLE_AGENT_RUN.md`, `paper/outline.md`. The original 7 notebooks
+and their inline logic have been extracted into `src/`; this dossier's analysis of the *original*
+notebook outputs still describes the provenance of the numbers.
+**Origin:** the original notebooks were executed on Kaggle (Python 3.13.18, 4 vCPU, 31 GB RAM,
+**CPU-only** — `torch 2.11.0+cpu`, `CUDA available: False`). The refactored pipeline targets the
+same data with a GPU step (stage 03) and a single-session orchestrator.
 
 This document reconstructs the project from the notebooks' code **and their committed outputs**,
 then records a correctness/consistency audit and a prioritized plan for continuing.
@@ -455,17 +461,23 @@ definition, which is awkward to defend in a paper.
 12. Fix the protocol framing: name the splits as temporal per-process splits, state the
     `contaminated`-excluded FN/FPR definition explicitly, and report per-process rather than
     per-observation effective N.
-13. Then the deliverables: `README.md` (pipeline + how to run on Kaggle), `requirements.txt`,
-    a module extraction (`hiws/etl.py`, `hiws/embed.py`, `hiws/defence.py`, `hiws/attack.py`) so
-    notebooks become thin drivers, and a `REPORT.md` assembling §2–§4.
+13. Deliverables (mostly done in the refactor): `README.md`, `requirements.txt`, the `src/`
+    module extraction (so notebooks are thin drivers), 10 stage notebooks + the `00_run_all`
+    orchestrator, a CPU test suite, and `KAGGLE_AGENT_RUN.md`. Remaining: `REPORT.md` assembling
+    §2-§4 from real-data results, and filling `paper/outline.md`'s `TODO(run-on-kaggle)` cells.
 
 ---
 
 ## 8. Conventions to preserve when extending
 
 * **Canonical artefact root:** `/kaggle/working/Hiding_in_Wide_Spheres/{processed,metadata,results,figures,checkpoints,raw,logs,interim}`.
-* **Inter-stage handoff is via Kaggle notebook outputs**, re-discovered with `rglob` — so stage
-  ordering matters and identical filenames across stages are a hazard.
+  (The refactored `src/config.py` uses `/kaggle/working/hiws/{...}`; `HIWS_ARTIFACT_ROOT` overrides.)
+* **Inter-stage handoff is via files in the shared `/kaggle/working` folder** — so stage ordering
+  matters and identical filenames across stages are a hazard.
+* **Kaggle execution model (critical):** every `kaggle kernels push` is a fresh session with a wiped
+  `/kaggle/working`, so pushing stages as separate kernels loses each stage's output. Run the whole
+  pipeline in **one session** via `notebooks/00_run_all.ipynb` (papermill, stages 01→09), which also
+  stops the chain on any failed gate. Full agent procedure: `KAGGLE_AGENT_RUN.md`.
 * **Never rename** `z00…z31` embedding columns or `split ∈ {0,1,2}` / `split_name ∈ {train,cal,test}`;
   every downstream stage hardcodes them.
 * **`benign_null`** is the single definition of "trusted benign" and is computed once in Stage 3.

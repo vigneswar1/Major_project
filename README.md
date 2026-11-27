@@ -47,14 +47,27 @@ GPU, no network.
 
 ## Kaggle run order
 
-The full pipeline needs the ~18 GB dataset and a GPU. Run the notebooks in `notebooks/` **in this
-order** on Kaggle (attach the dataset `provagent-cadets-e3`; set `HIWS_KAGGLE_INPUT` if the input
-path differs):
+The full pipeline needs the ~18 GB dataset and a GPU. The recommended path is the **single-session
+orchestrator**, `notebooks/00_run_all.ipynb`.
+
+**Why one orchestrator.** Every `kaggle kernels push` starts a fresh session and `/kaggle/working`
+is wiped between separate kernels, and the stages hand off through files in that shared folder.
+Pushing each stage as its own kernel loses the previous stage's output. `00_run_all.ipynb` runs
+stages 01→09 in **one** kernel session (via papermill), preserving the shared
+`/kaggle/working/hiws` folder, and stops the chain if any stage — or either gate — fails.
+
+The full manual order, for reference, is the notebooks below **run in this order** on Kaggle (attach
+the dataset `provagent-cadets-e3`; set `HIWS_KAGGLE_INPUT` if the input path differs):
 
 Each notebook auto-discovers the repo root by searching for `src/config.py` — in the working
 directory, in a parent of it, or anywhere under `/kaggle/input` / `/kaggle`. So it works whether
 you extract the repo zip into the working directory **or** upload the repo as an input dataset
 (e.g. `/kaggle/input/hiws_report/src`). The notebook prints the resolved `repo root:` at startup.
+Every notebook also honors an explicit `HIWS_REPO_ROOT` env override (wins when `src/config.py` is
+present there), which the orchestrator sets so the repo path is pinned deterministically.
+
+For the complete, copy-pasteable agent-driven run (API token, kernel-folder assembly, GPU push,
+poll/pull, Drive upload, limits, troubleshooting), see **`KAGGLE_AGENT_RUN.md`**.
 
 | # | notebook | produces | must show |
 |---|----------|----------|-----------|
