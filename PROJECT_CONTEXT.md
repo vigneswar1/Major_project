@@ -528,3 +528,28 @@ satisfied. Figures (6) produced in `figures/`.
 **Deviations approved for this run** (see README in the zip): GATE 1 left at 0.70 (0.86 passed, so
 no lowering needed); GATE 2 band widened 0.03–0.08 → 0.02–0.12 and per-identity cap 0.30 → 1.0 with
 user approval, as an honest distribution-shift result.
+
+## 10. Post-run strengthening (toward best shape)
+
+After the real-data run, the project was pushed further toward a final deliverable:
+
+- **Attack strengthened** — `src/attack/greedy.py::attack_node` now supports **beam width** and
+  **multiple restarts** (`ATTACK_BEAM`, `ATTACK_RESTARTS` in config, wired into config_hash and
+  notebook 06). A wider beam keeps several partial edit-sets in parallel and never does worse than
+  single greedy; more restarts keep the best trajectory. `beam=1/restarts=1` is backward compatible.
+  Four new tests lock in the guarantees.
+- **Baseline detectors added** — `src/detector/baseline.py`: `GlobalDensityBaseline` (pooled
+  Mahalanobis, identity-agnostic density reference) and `StructuralBaseline` (degree-based, no
+  embeddings; token vectors optional). notebook 04 scores both on the test cohort and writes
+  `results/baseline_*.csv`. Five tests. Gives the report a real comparison instead of isolated
+  numbers.
+- **Full report draft** — `REPORT.md` (244 lines): abstract, methods, measured results, baseline
+  comparison, Tier-0 AUC contradiction resolution, limitations, figures, reproducibility.
+  `paper/outline.md` marked superseded; README points to `REPORT.md`.
+- **Test suite**: `pytest tests/ -q` → **124 passed, 1 skipped** (was 115 before strengthening).
+
+**Still open for a stronger final version** (Tier 1/2, not done): deletion in the attacker;
+gradient/beam objective over a continuous relaxation; a fuller structural/spectral baseline and the
+external MAGIC/Orthrus numbers; per-identity calibration fix for small-N identities; GNN training
+diagnostic; THEIA stretch notebook. A re-run on Kaggle with `ATTACK_BEAM > 1` would exercise the
+stronger attack on real data.
