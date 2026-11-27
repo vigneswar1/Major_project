@@ -17,8 +17,10 @@ FIGURES = (
     "identity_confusion",
     "evasion_vs_budget",
     "evasion_vs_sphere_width",
+    "evasion_vs_degree",
     "fpr_vs_alpha",
-    "ablation_table",
+    "ablation_comparison",
+    "per_identity_audit",
 )
 
 
@@ -142,6 +144,73 @@ def ablation_table(ablation, path=None) -> Path:
     return _save(fig, path or config.FIGURES_DIR / "ablation_table.png")
 
 
+
+def evasion_vs_degree(frame, path=None) -> Path:
+    """Evasion capacity vs the node's baseline degree (out-degree to allowed subjects)."""
+    import matplotlib.pyplot as plt
+
+    fig, ax = _axes()
+    if "degree" in frame.columns and frame["degree"].notna().any():
+        frame = frame.dropna(subset=["degree"])
+        frame = frame[frame["degree"] > 0]
+        if len(frame) == 0:
+            return _save(fig, path or config.FIGURES_DIR / "evasion_vs_degree.png")
+        # bucket on a log scale
+        edges = np.logspace(0, np.log10(max(frame["degree"].max(), 2)), 6)
+        bins = np.digitize(frame["degree"].to_numpy(), edges)
+        rates = frame.assign(_b=bins).groupby("_b")["evasion_rate"].mean()
+        centers = [0.5 * (edges[b] + edges[b + 1]) for b in rates.index if 1 <= b < len(edges) - 1]
+        ax[0, 0].plot(centers, rates.to_numpy(), marker="o")
+        ax[0, 0].set_xscale("log")
+        ax[0, 0].set_xlabel("baseline degree")
+        ax[0, 0].set_ylabel("evasion rate")
+        ax[0, 0].set_title("Evasion capacity vs baseline degree")
+    else:
+        ax[0, 0].text(0.5, 0.5, "degree column missing", ha="center", va="center")
+        ax[0, 0].set_title("Evasion capacity vs baseline degree")
+    return _save(fig, path or config.FIGURES_DIR / "evasion_vs_degree.png")
+
+
+def ablation_comparison(ablation, path=None) -> Path:
+    """Grouped bar: ROC-AUC and realised FPR per defence variant (the paper's ablation)."""
+    import matplotlib.pyplot as plt
+
+    frame = ablation[["variant", "roc_auc", "realised_fpr"]].dropna()
+    variants = frame["variant"].tolist()
+    x = np.arange(len(variants))
+    fig, ax = _axes(1, 2)
+    ax[0, 0].bar(x, frame["roc_auc"].to_numpy(), color="steelblue")
+    ax[0, 0].set_xticks(x)
+    ax[0, 0].set_xticklabels(variants, rotation=45, ha="right", fontsize=7)
+    ax[0, 0].set_ylabel("ROC-AUC")
+    ax[0, 0].set_title("Detection ROC-AUC by variant")
+    ax[0, 1].bar(x, frame["realised_fpr"].to_numpy(), color="darkorange")
+    ax[0, 1].set_xticks(x)
+    ax[0, 1].set_xticklabels(variants, rotation=45, ha="right", fontsize=7)
+    ax[0, 1].set_ylabel("realised FPR")
+    ax[0, 1].set_title("Realised FPR by variant")
+    fig.tight_layout()
+    return _save(fig, path or config.FIGURES_DIR / "ablation_comparison.png")
+
+
+def per_identity_audit(frame, path=None) -> Path:
+    """Per-identity within-identity AUC vs R_c (the forensic per-identity audit)."""
+    import matplotlib.pyplot as plt
+
+    fig, ax = _axes()
+    frame = frame.dropna(subset=["within_auc"])
+    if len(frame) == 0:
+        ax[0, 0].text(0.5, 0.5, "no within-identity AUC rows", ha="center", va="center")
+        ax[0, 0].set_title("Per-identity audit")
+        return _save(fig, path or config.FIGURES_DIR / "per_identity_audit.png")
+    frame = frame.sort_values("R_c")
+    ax[0, 0].scatter(frame["R_c"], frame["within_auc"], s=20, alpha=0.75)
+    ax[0, 0].axhline(0.5, color="grey", linestyle="--", linewidth=1)
+    ax[0, 0].set_xlabel("R_c (sphere radius)")
+    ax[0, 0].set_ylabel("within-identity ROC-AUC")
+    ax[0, 0].set_title("Per-identity within-identity AUC vs R_c")
+    return _save(fig, path or config.FIGURES_DIR / "per_identity_audit.png")
+
 def _save(fig, path) -> Path:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -173,5 +242,16 @@ def make_all(results_dir=None) -> dict:
 
         ablation = pd.read_csv(results / "ablation.csv")
         figures["ablation"] = ablation_table(ablation)
+        figures["ablation_comparison"] = ablation_comparison(ablation)
+    if (results / "attack_results.csv").exists():
+        import pandas as pd
+
+        frame = pd.read_csv(results / "attack_results.csv")
+        if "degree" in frame.columns:
+            figures["evasion_vs_degree"] = evasion_vs_degree(frame)
+    if (results / "per_identity_audit.csv").exists():
+        import pandas as pd
+
+        figures["per_identity_audit"] = per_identity_audit(pd.read_csv(results / "per_identity_audit.csv"))
     io_utils.log("figures", f"{len(figures)} figure(s) rendered from {results}")
     return figures
