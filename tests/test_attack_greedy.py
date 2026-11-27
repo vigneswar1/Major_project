@@ -131,3 +131,60 @@ def test_beam_and_restarts_reject_bad_values(scenario):
         greedy.attack_node(g, target, edges, budgets=[1], beam=0)
     with pytest.raises(ValueError):
         greedy.attack_node(g, target, edges, budgets=[1], restarts=0)
+
+
+def test_stratified_targets_cover_range_and_respect_cap():
+    from src.attack import targets
+    # 3 identities, each with many detected nodes at varied s_norm
+    ids = np.array(["a"] * 20 + ["b"] * 20 + ["c"] * 20, dtype=object)
+    s_norm = np.concatenate([np.linspace(1.01, 3.0, 20),
+                             np.linspace(1.01, 3.0, 20),
+                             np.linspace(1.01, 3.0, 20)])
+    sel = targets.select_stratified_targets(ids, s_norm, max_per_identity=8)
+    # 3 identities * 8 = 24 selected, all flagged
+    assert len(sel) == 24
+    assert s_norm[sel].min() > 1.0
+    # per-identity cap respected
+    for ident in ("a", "b", "c"):
+        assert int((ids[sel] == ident).sum()) <= 8
+    # deterministic: same selection twice
+    assert np.array_equal(sel, targets.select_stratified_targets(ids, s_norm, max_per_identity=8))
+
+
+def test_stratified_targets_excludes_unflagged():
+    from src.attack import targets
+    ids = np.array(["a"] * 10, dtype=object)
+    s_norm = np.array([0.5, 0.9, 1.0, 1.01, 1.2, 1.5, 2.0, 0.3, 1.1, 0.8])
+    sel = targets.select_stratified_targets(ids, s_norm, max_per_identity=8)
+    assert s_norm[sel].min() > 1.0
+    assert 0.5 not in s_norm[sel]
+
+
+def test_sphere_width_bin():
+    from src.attack import targets
+    assert targets.sphere_width_bin(0.2) == "narrow"
+    assert targets.sphere_width_bin(0.4) == "medium"
+    assert targets.sphere_width_bin(0.6) == "wide"
+    assert targets.sphere_width_bin(0.9) == "very_wide"
+
+
+def test_prefix_incremental_matches_restart(scenario):
+    """WP3: the budget-b result along the incremental trajectory equals a restart at b."""
+    g, target, edges, h0 = scenario
+    inc = greedy.attack_prefix_incremental(g, target, edges, budgets=(1, 2, 5, 10))
+    inc_by_budget = {r.budget: r for r in inc}
+
+    for b in (2, 5):
+        solo = greedy.attack_node(g, target, edges, budgets=(b,),
+                                  candidates=config.ATTACK_CANDIDATES, strategy="agnostic",
+                                  objective="ball", rng=np.random.default_rng(config.ATTACK_RNG_SEED))
+        assert len(solo) == 1
+        assert inc_by_budget[b].new_distance == pytest.approx(solo[0].new_distance, rel=1e-6)
+
+
+def test_incremental_prefix_is_monotone(scenario):
+    """WP3: the incremental new_distance is non-increasing across increasing budgets."""
+    g, target, edges, h0 = scenario
+    rows = greedy.attack_prefix_incremental(g, target, edges, budgets=(1, 2, 3, 5, 8))
+    dists = [r.new_distance for r in rows]
+    assert all(dists[i] >= dists[i + 1] - 1e-9 for i in range(len(dists) - 1))

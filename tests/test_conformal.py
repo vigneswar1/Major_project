@@ -128,3 +128,47 @@ def test_soft_identity_flag_requires_low_pvalue():
     pvalues = np.array([0.01, 0.5, 0.01])
     flags = conformal.soft_identity_flag(claimed, inferred, pvalues, alpha=0.05)
     assert flags.tolist() == [True, False, False]
+
+
+# --- v2 hardening (WP2 / WP5) -------------------------------------------------------------
+def test_covariance_floor_prevents_explosion():
+    """Near-constant inputs must not produce huge Mahalanobis distances on tiny jitter."""
+    rng = np.random.default_rng(0)
+    base = np.full((60, config.EMB_DIM), 1.0)
+    Z_train = base + rng.normal(0.0, 1e-4, size=base.shape)
+    ids = np.array([f"u{i}" for i in range(60)], dtype=object)
+    model = ellipsoid.fit_ellipsoid(Z_train, ids, min_samples=10)
+    # a test node with a tiny perturbation must stay bounded, not explode to > 100
+    Z_test = base[0:1] + 1e-3
+    dist = model.for_identity("u0").distance(Z_test)
+    assert float(dist[0]) < 5.0, f"covariance floor failed: distance {dist[0]}"
+
+
+def test_smoothed_conformal_no_tie_collapse():
+    """Identical-vector benign inputs must not pile up at exact score 1.0 and kill the AUC."""
+    rng = np.random.default_rng(1)
+    # two tight clusters; within each cluster the ellipsoid distances are nearly identical
+    Z = np.vstack([np.full((80, config.EMB_DIM), 0.0) + rng.normal(0, 1e-3, (80, config.EMB_DIM)),
+                   np.full((80, config.EMB_DIM), 5.0) + rng.normal(0, 1e-3, (80, config.EMB_DIM))])
+    ids = np.array(["a"] * 80 + ["b"] * 80, dtype=object)
+    model = ellipsoid.fit_ellipsoid(Z, ids, min_samples=10)
+    cal = ellipsoid.calibrate(model, Z, ids, alpha=0.05, min_samples=10,
+                              min_cal_samples=10, rng=np.random.default_rng(2))
+    score = cal["score"]
+    # the unified score must be strictly in [0, 1] and not collapse to a single value
+    assert score.min() >= 0.0 and score.max() <= 1.0
+    assert np.unique(score).size > 1, "smoothed p-value collapsed to a single score"
+    # ranking must still separate the two clusters (AUC well above 0.5)
+    labels = np.array([0] * 80 + [1] * 80)
+    assert metrics.roc_auc(score, labels) > 0.5
+
+
+def test_smoothed_pvalue_tie_break_is_bounded():
+    cal = np.array([1.0, 1.0, 1.0, 1.0])
+    for u in (0.0, 0.5, 0.999):
+        p = conformal.smoothed_pvalue(cal, 1.0, u)
+        assert 0.0 <= p <= 1.0
+    # with no ties the smoothed p-value is gt/(n+1) (Vovk), a valid [0,1] probability
+    cal2 = np.array([1.0, 2.0, 3.0])
+    p_smooth = conformal.smoothed_pvalue(cal2, 1.5, 0.5)
+    assert p_smooth == pytest.approx(2.5 / 4.0)   # gt=2, eq=0, u=0.5 -> (2 + 0.5*1)/4
