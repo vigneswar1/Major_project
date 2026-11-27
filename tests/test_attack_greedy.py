@@ -1,0 +1,90 @@
+"""The greedy attack must move the score in the direction it claims, and re-embedding must bite."""
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from src import config
+from src.attack import greedy, pool, propagation
+
+
+@pytest.fixture
+def scenario():
+    rng = np.random.default_rng(0)
+    n, dim = 60, config.EMB_DIM
+    features = rng.normal(size=(n, dim)).astype(np.float32)
+    features /= np.linalg.norm(features, axis=1, keepdims=True)
+    rows, cols = [], []
+    for u in range(1, n):
+        for v in rng.choice(n, size=2, replace=False):
+            if u != v:
+                rows.append(u)
+                cols.append(v)
+    weights = propagation.GNNWeights(
+        W1=rng.normal(size=(dim, config.GNN_HIDDEN)).astype(np.float32) * 0.2,
+        Ws1=rng.normal(size=(dim, config.GNN_HIDDEN)).astype(np.float32) * 0.2,
+        W2=rng.normal(size=(config.GNN_HIDDEN, dim)).astype(np.float32) * 0.2,
+        Ws2=rng.normal(size=(config.GNN_HIDDEN, dim)).astype(np.float32) * 0.2,
+    )
+    h0 = rng.normal(size=(n, dim))
+    h0 /= np.linalg.norm(h0, axis=1, keepdims=True)
+    g = propagation.ExactPropagator(features, np.asarray(rows), np.asarray(cols), weights, n_nodes=n)
+
+    # a benign-looking centroid far from where node 5 currently sits
+    node = 5
+    state = g.initial_state(node)
+    benign_centroid = rng.normal(size=dim)
+    benign_centroid /= np.linalg.norm(benign_centroid)
+    target = greedy.Target(node=node, identity="ident", h0=h0[node], mu=benign_centroid, radius=0.3)
+
+    objects = np.array([o for o in range(n) if o != node], dtype=np.int64)
+    tokens = np.zeros_like(objects)
+    edges = pool.EdgePool(objects, tokens)
+    return g, target, edges, h0
+
+
+def test_attack_reduces_distance_monotonically(scenario):
+    g, target, edges, _ = scenario
+    rows = greedy.attack_node(g, target, edges, budgets=[1, 5, 20], strategy="aware",
+                              objective="ball", candidates=8,
+                              rng=np.random.default_rng(0))
+    distances = [row.new_distance for row in rows]
+    assert distances == sorted(distances, reverse=True), "each added edge must not increase distance"
+    assert distances[-1] <= rows[0].original_distance
+
+
+def test_attack_records_are_well_formed(scenario):
+    g, target, edges, _ = scenario
+    rows = greedy.attack_node(g, target, edges, budgets=[1, 2, 3], strategy="agnostic",
+                              objective="ball", rng=np.random.default_rng(1))
+    assert [r.budget for r in rows] == [1, 2, 3]
+    assert all(r.injected_objects <= r.budget for r in rows)
+    assert all(r.new_snorm == pytest.approx(r.new_distance / target.radius) for r in rows)
+    assert all(r.strategy == "agnostic" and r.objective == "ball" for r in rows)
+
+
+def test_attack_stops_cleanly_when_pool_is_exhausted(scenario):
+    g, target, edges, _ = scenario
+    tiny = pool.EdgePool(edges.objects[:2], edges.tokens[:2])
+    rows = greedy.attack_node(g, target, tiny, budgets=[10], strategy="aware", objective="ball",
+                              rng=np.random.default_rng(2))
+    assert rows[0].halted
+    assert rows[0].injected_objects <= 2
+
+
+def test_attack_actually_changes_z(scenario):
+    """The first attempt's failure mode: re-embedding silently did nothing."""
+    g, target, edges, _ = scenario
+    state = g.initial_state(target.node)
+    z_before = g.local_z(state, target.h0)
+    moved = state.with_added(int(edges.objects[0]))
+    z_after = g.local_z(moved, target.h0)
+    assert np.linalg.norm(z_after - z_before) > 0
+
+
+def test_ellipsoid_objective_runs_and_is_finite(scenario):
+    g, target, edges, _ = scenario
+    target.prec = np.eye(config.EMB_DIM)
+    rows = greedy.attack_node(g, target, edges, budgets=[3], strategy="aware",
+                              objective="ellipsoid", rng=np.random.default_rng(3))
+    assert np.isfinite(rows[0].new_distance)
