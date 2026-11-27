@@ -13,6 +13,10 @@ Dataset: DARPA CADETs engagement 3 (Kaggle `vasavigneswar/provagent-cadets-e3`, 
 JSON-line logs). Ground truth: the *reapr* relabelling (`cadets_labels.csv`, sha256 pinned in
 `src/config.py`).
 
+The written report / paper draft is `REPORT.md` (abstract, methods, measured results, baseline
+comparison, limitations, reproducibility). `paper/outline.md` is the structural scaffold it was
+built from.
+
 ## Repository layout
 
 ```

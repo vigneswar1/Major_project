@@ -1,6 +1,8 @@
 # Paper outline — Hiding in Wide Spheres
 
-> Status: outline, **filled with measured results**. The full pipeline was run end-to-end on Kaggle
+> **Status: superseded by the full draft `REPORT.md`.** This outline remains the structural
+> scaffold and the source of the measured numbers; the prose writeup now lives in `REPORT.md`.
+> The full pipeline was run end-to-end on Kaggle
 > (GPU, one session, stages 01→09, seeds 42/7/123). Both gates passed. Every number below is backed
 > by a saved `results/` artifact in `HIWS_RESULTS_FINAL.zip`; nothing is a placeholder. Config hash
 > `43ca23eb9d399846`; n_pos = 1426, n_neg = 32054 (test window).
