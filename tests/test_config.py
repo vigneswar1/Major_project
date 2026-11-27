@@ -100,3 +100,24 @@ def test_no_rglob_find_one_resolution():
         and path.name != "probe.py" and path.name != "build_graph.py"
     ]
     assert not offenders, f"ad-hoc rglob artefact lookup in {offenders}; use io_utils.resolve_artifact"
+
+
+def test_require_inputs_reports_missing_with_producer(tmp_path, monkeypatch):
+    from src import config, io_utils
+
+    monkeypatch.setattr(config, "ARTIFACT_ROOT", tmp_path)
+    with pytest.raises(FileNotFoundError) as exc:
+        io_utils.require_inputs({"processed/nodes.parquet": "02_build_graph"}, stage="03")
+    message = str(exc.value)
+    assert "missing required upstream artefact" in message
+    assert "02_build_graph" in message, "must name the producing notebook"
+    assert "nodes.parquet" in message
+
+
+def test_require_inputs_passes_when_present(tmp_path, monkeypatch):
+    from src import config, io_utils
+
+    (tmp_path / "processed").mkdir()
+    (tmp_path / "processed" / "nodes.parquet").write_text("x")
+    monkeypatch.setattr(config, "ARTIFACT_ROOT", tmp_path)
+    io_utils.require_inputs({"processed/nodes.parquet": "02_build_graph"}, stage="03")  # no raise

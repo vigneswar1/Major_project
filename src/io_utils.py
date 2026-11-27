@@ -243,5 +243,27 @@ def embedding_columns(dim: int = config.EMB_DIM) -> list[str]:
     return [f"z{i:02d}" for i in range(dim)]
 
 
+def require_inputs(required: dict[str, str], stage: str) -> None:
+    """Fail early with a readable message when a stage's upstream artefacts are missing.
+
+    ``required`` maps an artefact path (relative to ``config.ARTIFACT_ROOT`` or absolute) to the
+    notebook that produces it.  A raw ``FileNotFoundError`` mid-notebook gives no hint about
+    ordering; this turns "file not found" into "run notebook N first".
+    """
+    missing = []
+    for path, producer in required.items():
+        candidate = Path(path)
+        if not candidate.is_absolute():
+            candidate = config.ARTIFACT_ROOT / path
+        if not candidate.exists():
+            missing.append((str(candidate), producer))
+    if missing:
+        lines = "\n".join(f"  - {path}\n      produced by {producer}" for path, producer in missing)
+        raise FileNotFoundError(
+            f"[{stage}] missing required upstream artefact(s):\n{lines}\n"
+            f"Run the producing notebook(s) first, in the order listed in the README."
+        )
+
+
 def log(stage: str, message: str) -> None:
     print(f"[{stage}] {message}", flush=True)

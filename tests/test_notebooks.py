@@ -67,3 +67,20 @@ def test_gate_notebooks_print_the_gate_verdict(gate_notebook):
     source = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
     assert "GATE 1" in source or "GATE 2" in source, "gate notebook must print its gate"
     assert "raise SystemExit" in source, "a failed gate must stop the pipeline"
+
+
+@pytest.mark.parametrize("path", NOTEBOOKS, ids=[p.name for p in NOTEBOOKS])
+def test_notebook_checks_upstream_inputs(path):
+    """Notebooks that consume prior-stage output must fail readably, not with a bare FileNotFoundError.
+
+    Notebook 02 is the producer of ``nodes.parquet``/``edges.parquet`` (it only reads them back to
+    print the schema), so it is exempt.
+    """
+    if path.name == "02_build_graph.ipynb":
+        pytest.skip("producer of the graph artefacts; reads them back only for the schema")
+    nb = nbformat.read(path, as_version=4)
+    source = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
+    if any(k in source for k in ("read_parquet", "read_csv", "np.load")):
+        assert "io_utils.require_inputs(" in source, (
+            f"{path.name} reads upstream artefacts but does not check them first"
+        )
