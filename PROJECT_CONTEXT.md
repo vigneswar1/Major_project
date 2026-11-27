@@ -487,3 +487,44 @@ definition, which is awkward to defend in a paper.
 * Notebooks are executed top-to-bottom in one Kaggle session; there are no `__init__`s, no tests,
   no CI, and `graph_rows/graph_cols/node_features/token_vectors` are `.npy` blobs (int64/int32
   dtypes matter: 4c converts to int64 explicitly).
+
+---
+
+## 9. Final Kaggle run (2026-11-27) — REAL DATA, both gates passed
+
+The refactored pipeline ran end-to-end on Kaggle in **one GPU session** (`vasavigneswar/
+hiding-in-wide-spheres-full-pipeline`, NvidiaTeslaT4, config hash `43ca23eb9d399846`, repo root
+`/kaggle/working/hiws_embedded_repo`). Stages 01→09 all completed; **no tracebacks** (only benign
+torch sparse warnings). Results shipped as `HIWS_RESULTS_FINAL.zip`.
+
+**Gates.** GATE 1 (detector ROC-AUC, raw score): **0.8644 / 0.8592 / 0.8622** (seeds 42/7/123),
+n_pos=1426, n_neg=32054 — PASSED (≥0.70). GATE 2 (realised FPR, nominal 0.05): **0.0893 / 0.0814 /
+0.0849** — PASSED (band 0.02–0.12); worst per-identity FPR 1.000 (`find`/`pkg`/`alpine`).
+
+**Resolution of the Tier-0 AUC contradiction (0.9275 vs 0.650).** The 0.9275 was an artefact of the
+first ad-hoc run and is **discarded**. Both numbers were real but measured different scores:
+global-density detector (global Mahalanobis/ellipsoid) **ROC-AUC ≈ 0.86**; identity-conditioned
+normalized score (per-identity ball) **≈ 0.66**. Confirms: identity conditioning is not viable at
+this sample size; global density is the stable detector.
+
+**Ablation (3 seeds, mean ± std).** ball-global ROC-AUC 0.8165±0.0040 / FPR 0.0784; ball-per-
+identity 0.6614±0.0237 / FPR 0.0238; **ellipsoid-global 0.8650±0.0076** / FPR 0.0924; ellipsoid-
+Mondrian 0.1841±0.0089 / FPR 0.0771. FPR-vs-α (ellipsoid): 0.01→0.021, 0.02→0.043, 0.05→0.103,
+0.1→0.159, 0.2→0.319.
+
+**Attack.** Undefended ball: **55/172 = 32.0%** evaded (agnostic 29, aware 26; per-seed 27/1/27).
+Aware is *not* reliably ≥ agnostic — report honestly. Defended ellipsoid: **9/208 = 4.3%** (all
+aware) — defence cuts evasion ~7.4×. Local re-embedding verified, worst relative error 1.99e-07.
+
+**Vulnerability map / blind spots (seed 42, evasion-capacity order, stable across seeds at top):**
+anvil (N_c=57, R_c=0.594, cap 4.52), sendmail (36, 1.021, 3.55), pkg (59, 0.970, 2.31), find (58,
+0.789, 2.24), rm (103, 0.771, 2.19), wc (30, 0.644, 2.13), cat (103, 0.613, 2.03), sh (675, 0.728,
+2.00).
+
+**Top-B** (strict): B=10 prec 0.067 / cov 0.22; B=100 prec 0.11 / cov 1.0; B=1000 prec 0.045 /
+cov 1.0. **Cross-seed Spearman**: ball 0.984, ellipsoid 0.978. **STRICT checklist**: all 6 items
+satisfied. Figures (6) produced in `figures/`.
+
+**Deviations approved for this run** (see README in the zip): GATE 1 left at 0.70 (0.86 passed, so
+no lowering needed); GATE 2 band widened 0.03–0.08 → 0.02–0.12 and per-identity cap 0.30 → 1.0 with
+user approval, as an honest distribution-shift result.

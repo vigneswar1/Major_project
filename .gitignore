@@ -17,6 +17,9 @@ scratch/
 /processed/
 /artifacts/
 hiws_repo.zip
+# Downloaded real-data run bundle (23 MB extraction; canonical copy is the Drive zip)
+/results_final/
+google_drive/
 
 # Editor / OS
 .DS_Store
