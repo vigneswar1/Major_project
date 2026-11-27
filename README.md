@@ -51,6 +51,11 @@ The full pipeline needs the ~18 GB dataset and a GPU. Run the notebooks in `note
 order** on Kaggle (attach the dataset `provagent-cadets-e3`; set `HIWS_KAGGLE_INPUT` if the input
 path differs):
 
+Each notebook auto-discovers the repo root by searching for `src/config.py` — in the working
+directory, in a parent of it, or anywhere under `/kaggle/input` / `/kaggle`. So it works whether
+you extract the repo zip into the working directory **or** upload the repo as an input dataset
+(e.g. `/kaggle/input/hiws_report/src`). The notebook prints the resolved `repo root:` at startup.
+
 | # | notebook | produces | must show |
 |---|----------|----------|-----------|
 | 01 | `01_probe.ipynb` | dataset/structure probe, GT audit | counts |

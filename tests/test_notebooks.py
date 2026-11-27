@@ -45,6 +45,21 @@ def test_notebook_imports_from_src(path):
     )
 
 
+@pytest.mark.parametrize("path", NOTEBOOKS, ids=[p.name for p in NOTEBOOKS])
+def test_notebook_locates_repo_robustly(path):
+    """The repo must not be assumed to be the notebook cwd (a Kaggle-dataset layout broke this).
+
+    The setup cell has to search for ``src/config.py`` rather than hardcoding ``Path.cwd()``.
+    """
+    nb = nbformat.read(path, as_version=4)
+    source = "\n".join(c.source for c in nb.cells if c.cell_type == "code")
+    assert "_find_repo" in source, f"{path.name} must auto-discover the repo root"
+    assert "src/config.py" in source, f"{path.name} must search for src/config.py"
+    assert "REPO = Path.cwd()" not in source, (
+        f"{path.name} hardcodes REPO = Path.cwd(); use the _find_repo() search instead"
+    )
+
+
 @pytest.mark.parametrize("gate_notebook", ["04_detector_baseline.ipynb", "07_defense.ipynb"])
 def test_gate_notebooks_print_the_gate_verdict(gate_notebook):
     path = REPO / "notebooks" / gate_notebook
