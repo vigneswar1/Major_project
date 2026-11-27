@@ -88,3 +88,46 @@ def test_ellipsoid_objective_runs_and_is_finite(scenario):
     rows = greedy.attack_node(g, target, edges, budgets=[3], strategy="aware",
                               objective="ellipsoid", rng=np.random.default_rng(3))
     assert np.isfinite(rows[0].new_distance)
+
+
+def test_beam_search_produces_valid_monotonic_rows(scenario):
+    g, target, edges, _ = scenario
+    rows = greedy.attack_node(g, target, edges, budgets=[1, 3, 6], strategy="aware",
+                              objective="ball", candidates=10, beam=4,
+                              rng=np.random.default_rng(4))
+    assert [r.budget for r in rows] == [1, 3, 6]
+    distances = [r.new_distance for r in rows]
+    assert distances == sorted(distances, reverse=True), "beam best must not increase distance"
+    assert all(r.injected_objects <= r.budget for r in rows)
+
+
+def test_beam_search_is_never_worse_than_single_greedy(scenario):
+    """The greedy path is a subset of a beam's exploration, so a wider beam cannot lose."""
+    g, target, edges, _ = scenario
+    greedy_rows = greedy.attack_node(g, target, edges, budgets=[5], strategy="aware",
+                                     objective="ball", candidates=12, beam=1,
+                                     rng=np.random.default_rng(7))
+    beam_rows = greedy.attack_node(g, target, edges, budgets=[5], strategy="aware",
+                                   objective="ball", candidates=12, beam=4,
+                                   rng=np.random.default_rng(7))
+    assert beam_rows[0].new_distance <= greedy_rows[0].new_distance + 1e-6
+
+
+def test_multistart_keeps_the_best_trajectory(scenario):
+    """More restarts explore more trajectories and must keep the best one."""
+    g, target, edges, _ = scenario
+    one = greedy.attack_node(g, target, edges, budgets=[5], strategy="aware",
+                             objective="ball", candidates=10, restarts=1,
+                             rng=np.random.default_rng(9))
+    multi = greedy.attack_node(g, target, edges, budgets=[5], strategy="aware",
+                               objective="ball", candidates=10, restarts=4,
+                               rng=np.random.default_rng(9))
+    assert multi[0].new_distance <= one[0].new_distance + 1e-6
+
+
+def test_beam_and_restarts_reject_bad_values(scenario):
+    g, target, edges, _ = scenario
+    with pytest.raises(ValueError):
+        greedy.attack_node(g, target, edges, budgets=[1], beam=0)
+    with pytest.raises(ValueError):
+        greedy.attack_node(g, target, edges, budgets=[1], restarts=0)

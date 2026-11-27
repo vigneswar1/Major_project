@@ -65,41 +65,95 @@ def _score(g: ExactPropagator, target: Target, state: EditState, objective: str)
     return value, z
 
 
+def _state_key(state: EditState) -> tuple:
+    """Hashable identity of an edit state, used to de-duplicate beam expansions."""
+    return (int(state.node), tuple(int(x) for x in state.added))
+
+
+def _expand_beam(g: ExactPropagator, target: Target, beam: list[tuple[float, EditState, np.ndarray]],
+                 pool: EdgePool, candidates: int, objective: str, rng: np.random.Generator,
+                 ) -> list[tuple[float, EditState, np.ndarray]]:
+    """One beam-search step: expand every state in the beam and keep the ``len(beam)`` best.
+
+    Each state in the beam is expanded by sampling ``candidates`` edges; all resulting edits are
+    scored through the exact propagator and the lowest-scoring states survive.  This is a strict
+    generalisation of single greedy (``beam == 1``): it explores several partial edit sets in
+    parallel and avoids committing to a locally-optimal first edge that a wider search would avoid.
+    """
+    if not beam:
+        return []
+    scored: dict[tuple, tuple[float, EditState, np.ndarray]] = {}
+    for _value, state, _z in beam:
+        for obj, _token in pool.sample(rng, candidates):
+            trial = state.with_added(int(obj))
+            if trial is state:
+                continue                          # duplicate of an existing edge: no graph edit
+            value, z = _score(g, target, trial, objective)
+            key = _state_key(trial)
+            if key not in scored or value < scored[key][0]:
+                scored[key] = (value, trial, z)
+    ranked = sorted(scored.values(), key=lambda t: t[0])
+    return ranked[: max(1, len(beam))]
+
+
 def attack_node(g: ExactPropagator, target: Target, pool: EdgePool, budgets,
                 strategy: str = "agnostic", objective: str = "ball",
                 candidates: int = config.ATTACK_CANDIDATES,
+                beam: int = 1,
+                restarts: int = 1,
                 rng: np.random.Generator | None = None) -> list[AttackRow]:
-    """Run the cumulative-budget greedy attack on one node and return one row per budget."""
+    """Run the cumulative-budget attack on one node and return one row per budget.
+
+    ``beam`` widens the search: instead of committing to the single best edge at each step, the
+    ``beam`` best partial edit-sets are kept and expanded together.  ``restarts`` runs the whole
+    attack several times from fresh draws and keeps the best trajectory, escaping the random-seed
+    local optima a single greedy pass can get stuck in.  ``beam == 1`` and ``restarts == 1``
+    reproduce the original single-greedy behaviour exactly.
+    """
+    if beam < 1:
+        raise ValueError("beam must be >= 1")
+    if restarts < 1:
+        raise ValueError("restarts must be >= 1")
     rng = rng or np.random.default_rng(config.ATTACK_RNG_SEED)
+    budget_grid = sorted({int(b) for b in budgets if int(b) > 0})
+
     state = g.initial_state(target.node)
     orig_dist, orig_z = _score(g, target, state, objective)
     orig_snorm = orig_dist / max(target.radius, config.RADIUS_FLOOR)
 
-    rows: list[AttackRow] = []
-    done = 0
-    for budget in sorted({int(b) for b in budgets if int(b) > 0}):
-        halted = False
-        while done < budget:
-            best = None
-            for obj, _token in pool.sample(rng, candidates):
-                trial = state.with_added(int(obj))
-                if trial is state:
-                    continue                        # duplicate of an existing edge: no graph edit
-                value, z = _score(g, target, trial, objective)
-                if best is None or value < best[0]:
-                    best = (value, trial, z)
-            if best is None:
-                halted = True                        # pool exhausted: every candidate already an edge
-                break
-            state = best[1]
-            done += 1
-        value, z = _score(g, target, state, objective)
-        rows.append(AttackRow(
-            node=target.node, identity=target.identity, strategy=strategy, objective=objective,
-            budget=int(budget), n_events=0,
-            original_distance=float(orig_dist), original_snorm=float(orig_snorm),
-            new_distance=float(value), new_snorm=float(value / max(target.radius, config.RADIUS_FLOOR)),
-            displacement=float(np.linalg.norm(z - orig_z)),
-            injected_objects=int(state.added.size), halted=bool(halted),
-        ))
-    return rows
+    best_rows: list[AttackRow] | None = None
+    for _restart in range(restarts):
+        beam_states: list[tuple[float, EditState, np.ndarray]] = [(orig_dist, state, orig_z)]
+        done = 0
+        rows: list[AttackRow] = []
+        for budget in budget_grid:
+            prev_beam = beam_states
+            halted = False
+            while done < budget:
+                if not beam_states:
+                    halted = True                   # pool exhausted on every beam branch
+                    break
+                expanded = _expand_beam(g, target, beam_states, pool, candidates,
+                                        objective, rng)
+                if not expanded:
+                    halted = True                   # every candidate was already an edge
+                    break
+                beam_states = expanded
+                done += 1
+            if not beam_states:                      # pool exhausted before reaching this budget
+                beam_states = prev_beam
+            # record the best state reached at this budget (lowest score = closest to centroid)
+            value, best_state, z_state = min(beam_states, key=lambda t: t[0])
+            rows.append(AttackRow(
+                node=target.node, identity=target.identity, strategy=strategy, objective=objective,
+                budget=int(budget), n_events=0,
+                original_distance=float(orig_dist), original_snorm=float(orig_snorm),
+                new_distance=float(value), new_snorm=float(value / max(target.radius, config.RADIUS_FLOOR)),
+                displacement=float(np.linalg.norm(z_state - orig_z)),
+                injected_objects=int(best_state.added.size),
+                halted=bool(halted),
+            ))
+        if best_rows is None or rows[-1].new_distance < best_rows[-1].new_distance:
+            best_rows = rows
+    assert best_rows is not None
+    return best_rows

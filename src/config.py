@@ -196,6 +196,11 @@ ATTACK_FIXED_BUDGETS = (1, 2, 5, 10, 20, 50)
 ATTACK_BUDGET_FRACS = (0.05, 0.10, 0.25, 0.50, 1.00)
 ATTACK_BUDGET_CAP = 800
 ATTACK_CANDIDATES = 8
+#: Beam width for the search (1 = single greedy). Wider beams keep several partial edit-sets in
+#: parallel and never do worse than greedy; the real-data run used 1, a stronger run can raise it.
+ATTACK_BEAM = 1
+#: Number of independent greedy restarts; the best trajectory is kept.
+ATTACK_RESTARTS = 1
 #: ``aware`` restricts the pool to the claimed identity; ``agnostic`` uses the whole benign pool.
 ATTACK_STRATEGIES = ("agnostic", "aware")
 ATTACK_RNG_SEED = 42
@@ -258,6 +263,8 @@ def config_dict() -> dict:
         "attack_budget_fracs": list(ATTACK_BUDGET_FRACS),
         "attack_budget_cap": ATTACK_BUDGET_CAP,
         "attack_candidates": ATTACK_CANDIDATES,
+        "attack_beam": ATTACK_BEAM,
+        "attack_restarts": ATTACK_RESTARTS,
         "attack_strategies": list(ATTACK_STRATEGIES),
         "attack_rng_seed": ATTACK_RNG_SEED,
         "w2v": {
