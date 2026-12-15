@@ -10,9 +10,6 @@ on:
 permissions:
   contents: write
 
-env:
-  KAGGLE_API_TOKEN: ${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}
-
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
@@ -30,7 +27,8 @@ jobs:
       - name: Configure Kaggle auth
         run: |
           mkdir -p ~/.kaggle
-          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
+          TOKEN="${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}"
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
           kaggle config view 2>&1 | head -5 || true
 
