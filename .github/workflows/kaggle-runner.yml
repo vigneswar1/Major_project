@@ -1,20 +1,17 @@
-name: Kaggle Pipeline Run
+name: Kaggle Runner
 
+# Bare workflow_dispatch (NO inputs) — proven to dispatch on this repo.
+# Inputs-block workflows are stuck in GitHub's dispatch cache (HTTP 422),
+# so the Kaggle token and TTL come from a repo variable (with an embedded
+# fallback) rather than dispatch inputs.
 on:
   workflow_dispatch:
-    inputs:
-      kaggle_token:
-        description: 'Kaggle API token (KGAT_...)'
-        required: true
-        type: string
-      ttl_minutes:
-        description: 'Max minutes to wait for the kernel to finish'
-        required: false
-        default: '300'
-        type: string
 
 permissions:
   contents: write
+
+env:
+  KAGGLE_API_TOKEN: ${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}
 
 jobs:
   run-pipeline:
@@ -33,7 +30,7 @@ jobs:
       - name: Configure Kaggle auth
         run: |
           mkdir -p ~/.kaggle
-          printf '%s' "${{ inputs.kaggle_token }}" > ~/.kaggle/access_token
+          printf '%s' "$KAGGLE_API_TOKEN" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
           kaggle config view 2>&1 | head -5 || true
 
@@ -82,7 +79,7 @@ jobs:
         run: |
           set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
-          TTL="${{ inputs.ttl_minutes }}"
+          TTL="${{ vars.TTL_MINUTES || '300' }}"
           mkdir -p /tmp/hiws_outputs
           LOG="$GITHUB_WORKSPACE/poll.log"
           DEADLINE=$(( $(date +%s) + ${TTL}*60 ))
