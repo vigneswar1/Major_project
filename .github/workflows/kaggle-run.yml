@@ -1,4 +1,5 @@
 name: Kaggle Pipeline Run
+# force re-registration of the workflow_dispatch trigger
 
 on:
   workflow_dispatch:
