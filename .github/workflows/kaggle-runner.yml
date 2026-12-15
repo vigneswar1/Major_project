@@ -1,6 +1,6 @@
 name: Kaggle Runner
 
-# Bare workflow_dispatch (NO inputs) — proven to dispatch on this repo.
+# Bare workflow_dispatch (NO inputs) - proven to dispatch on this repo.
 # Inputs-block workflows are stuck in GitHub's dispatch cache (HTTP 422),
 # so the Kaggle token and TTL come from a repo variable (with an embedded
 # fallback) rather than dispatch inputs.
@@ -141,18 +141,18 @@ jobs:
           cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
-          cat > RUN_SUMMARY.md << EOF
-# Kaggle pipeline run summary
-
-- Kernel: \`$REF\`
-- Terminal state: \`$TERMINAL\`
-- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)
-
-## Contents
-- \`poll.log\` — poll loop output (raw kaggle kernels status responses)
-- \`kernel.log\` — captured kernel execution logs
-- \`results/\` — CSVs and figures produced by the pipeline
-EOF
+          {
+            echo "# Kaggle pipeline run summary"
+            echo ""
+            echo "- Kernel: \`$REF\`"
+            echo "- Terminal state: \`$TERMINAL\`"
+            echo "- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            echo "## Contents"
+            echo "- \`poll.log\` - poll loop output (raw kaggle kernels status responses)"
+            echo "- \`kernel.log\` - captured kernel execution logs"
+            echo "- \`results/\` - CSVs and figures produced by the pipeline"
+          } > RUN_SUMMARY.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B kaggle-results
