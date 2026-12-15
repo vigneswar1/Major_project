@@ -228,6 +228,64 @@ ATTACK_VERIFY_RTOL = 1e-4
 ATTACK_VERIFY_SAMPLE = 64
 
 # --------------------------------------------------------------------------------------
+# Project A: identity-relation behavioural detection branch (added alongside HIWS)
+# --------------------------------------------------------------------------------------
+# Relation-type buckets.  A CDM18 event's syscall name is mapped into one of these coarse
+# relation classes; the GNN token already encodes (etype, obj_type), so these buckets add the
+# *destination-context* information the GNN does not see.
+PA_RELATION_TYPES = ("READ", "WRITE", "EXECUTE", "CONNECT", "SEND", "RECV", "FORK", "EXIT", "OTHER")
+#: Syscall-name fragments mapped to each relation type (checked case-insensitively, in order).
+PA_RELATION_SYSCALL_MAP = {
+    "READ": ("READ", "OPEN", "LOAD", "MMAP", "ACCESS"),
+    "WRITE": ("WRITE", "CLOSE", "UNLINK", "RENAME", "TRUNCATE", "FCHMOD"),
+    "EXECUTE": ("EXEC", "EXECUTE", "CLONE"),
+    "CONNECT": ("CONNECT", "ACCEPT", "BIND", "LISTEN"),
+    "SEND": ("SEND", "SENDTO", "SENDMM", "PWRITE"),
+    "RECV": ("RECV", "RECVFROM", "READV", "PREAD"),
+    "FORK": ("FORK", "FORK1"),
+    "EXIT": ("EXIT", "KILL", "TERMINATE"),
+}
+#: Coarse destination object categories (node_type codes -> category name).
+PA_DEST_CATEGORIES = ("file", "net", "pipe", "srcsink", "principal", "host", "mem", "other")
+PA_DEST_CATEGORY_BY_NODE_TYPE = {0: "other", 1: "proc", 2: "file", 3: "net", 4: "srcsink",
+                                 5: "pipe", 6: "principal", 7: "host", 8: "mem", 9: "other"}
+#: Minimum benign observations for an (identity, relation) profile to be built directly.
+PA_MIN_RELATION_SUPPORT = 10
+#: Minimum benign observations for an identity-level profile fallback.
+PA_MIN_IDENTITY_SUPPORT = 30
+#: Minimum benign observations for the global relation-profile fallback.
+PA_MIN_GLOBAL_SUPPORT = 50
+#: Categorical smoothing (add-alpha) for P(category | identity, relation).
+PA_SMOOTHING_ALPHA = 1.0
+#: Robust scale factor: MAD * 1.4826 approximates the standard deviation for normal data.
+PA_MAD_SCALE = 1.4826
+#: Epsilon added to the MAD denominator so a constant feature does not divide by zero.
+PA_MAD_EPS = 1e-6
+#: Aggregation strategies for the relation-level evidence (ablation).
+PA_AGGREGATIONS = ("mean", "max", "top_k")
+#: Number of strongest deviations used by the top-k aggregation.
+PA_TOP_K = 3
+#: Fusion weight grid for the lambda sweep (embedding share).
+PA_FUSION_LAMBDAS = (0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0)
+#: Default (predefined) fusion weight.  Used when no labelled validation set is available, so
+#: the weight is never tuned on the final test attacks.
+PA_FUSION_LAMBDA_DEFAULT = 0.5
+#: Recall-at-this-FPR is the primary success measure for fusion-weight selection.
+PA_FPR_TARGET = 0.05
+#: Calibration alpha for the Project A combined score (same nominal as the HIWS defence).
+PA_CALIB_ALPHA = ALPHA
+#: Minimum calibration samples for a per-identity Project A threshold.
+PA_MIN_CAL_SAMPLES = MIN_CAL_SAMPLES
+#: Cap on the inter-event gap (ns) so one huge gap does not dominate the temporal feature.
+PA_INTEREVENT_GAP_CAP_NS = 10**12
+#: Weights for the four relation-evidence components in S_rel.  Equal by default; the aggregation
+#: strategy (mean/max/top-k) is the primary ablation, these weights can be tuned on validation.
+PA_BETA_NUMERIC = 1.0
+PA_BETA_CATEGORICAL = 1.0
+PA_BETA_NOVELTY = 1.0
+PA_BETA_TEMPORAL = 1.0
+
+# --------------------------------------------------------------------------------------
 # Evaluation and gates (AGENT_INSTRUCTIONS 2.4, 3, 7)
 # --------------------------------------------------------------------------------------
 TOP_B = (10, 100, 1000)
@@ -287,6 +345,20 @@ def config_dict() -> dict:
         "attack_restarts": ATTACK_RESTARTS,
         "attack_strategies": list(ATTACK_STRATEGIES),
         "attack_rng_seed": ATTACK_RNG_SEED,
+        "project_a": {
+            "relation_types": list(PA_RELATION_TYPES),
+            "min_relation_support": PA_MIN_RELATION_SUPPORT,
+            "min_identity_support": PA_MIN_IDENTITY_SUPPORT,
+            "min_global_support": PA_MIN_GLOBAL_SUPPORT,
+            "smoothing_alpha": PA_SMOOTHING_ALPHA,
+            "mad_scale": PA_MAD_SCALE,
+            "top_k": PA_TOP_K,
+            "aggregations": list(PA_AGGREGATIONS),
+            "fusion_lambdas": list(PA_FUSION_LAMBDAS),
+            "fusion_lambda_default": PA_FUSION_LAMBDA_DEFAULT,
+            "fpr_target": PA_FPR_TARGET,
+            "calib_alpha": PA_CALIB_ALPHA,
+        },
         "w2v": {
             "vector_size": W2V_VECTOR_SIZE, "window": W2V_WINDOW, "epochs": W2V_EPOCHS,
             "min_count": W2V_MIN_COUNT, "sample": W2V_SAMPLE, "sg": W2V_SG,
