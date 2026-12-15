@@ -43,7 +43,7 @@ jobs:
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
             "id": "hiws-pipeline",
-            "title": "Hiding in Wide Spheres - full pipeline",
+            "title": "HIWS Pipeline",
             "code_file": "00_run_all.ipynb",
             "language": "python",
             "kernel_type": "notebook",
@@ -62,6 +62,11 @@ jobs:
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
           kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200 2>&1 | tee /tmp/push.log
+          if grep -qi "kernel push error\|invalid slug" /tmp/push.log; then
+            echo "=== KERNEL PUSH FAILED ==="
+            cat /tmp/push.log
+            exit 1
+          fi
           USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
           USERNAME=${USERNAME:-}
           if [ -n "$USERNAME" ]; then
