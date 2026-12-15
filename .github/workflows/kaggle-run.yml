@@ -13,6 +13,9 @@ on:
         default: '300'
         type: string
 
+permissions:
+  contents: write
+
 jobs:
   run-pipeline:
     runs-on: ubuntu-latest
@@ -64,8 +67,6 @@ jobs:
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
           kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200
-          # Resolve the Kaggle username from the authenticated config so the
-          # poll/output commands can use the full owner/slug ref.
           USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
           USERNAME=${USERNAME:-}
           if [ -n "$USERNAME" ]; then
@@ -73,7 +74,7 @@ jobs:
             echo "Pushed kernel as: ${USERNAME}/hiws-pipeline"
           else
             echo "KERNEL_REF=hiws-pipeline" >> "$GITHUB_OUTPUT"
-            echo "Could not resolve username; using bare slug hiws-pipeline"
+            echo "Could not resolve username; using bare slug"
           fi
 
       - name: Poll until terminal
@@ -82,9 +83,8 @@ jobs:
           set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TTL="${{ inputs.ttl_minutes }}"
-          LOGDIR=/tmp/hiws_outputs
-          mkdir -p "$LOGDIR"
-          LOG="$LOGDIR/poll.log"
+          mkdir -p /tmp/hiws_outputs
+          LOG="$GITHUB_WORKSPACE/poll.log"
           DEADLINE=$(( $(date +%s) + ${TTL}*60 ))
           echo "Polling '$REF' (budget ${TTL} min)" | tee "$LOG"
           TERMINAL=""
@@ -101,11 +101,9 @@ jobs:
                 break ;;
               unknown)
                 UNKNOWN_STREAK=$((UNKNOWN_STREAK+1))
-                # If we cannot parse a status for several consecutive polls,
-                # stop early rather than waiting the whole budget.
-                if [ "$UNKNOWN_STREAK" -ge 6 ]; then
+                if [ "$UNKNOWN_STREAK" -ge 8 ]; then
                   TERMINAL="status_error"
-                  echo "Could not parse kernel status after $UNKNOWN_STREAK attempts" | tee -a "$LOG"
+                  echo "Could not parse status after $UNKNOWN_STREAK attempts" | tee -a "$LOG"
                   break
                 fi ;;
               *)
@@ -116,10 +114,18 @@ jobs:
           [ -z "$TERMINAL" ] && TERMINAL="timeout"
           echo "TERMINAL_STATE=$TERMINAL" | tee -a "$LOG"
           echo "TERMINAL_STATE=$TERMINAL" >> "$GITHUB_OUTPUT"
-          echo "Poll finished: $TERMINAL"
+
+      - name: Capture kernel logs
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
+          mkdir -p /tmp/hiws_outputs
+          echo "=== Capturing kernel logs (terminal=$TERMINAL) ===" | tee "$GITHUB_WORKSPACE/kernel.log"
+          kaggle kernels logs "$REF" 2>&1 | tee -a "$GITHUB_WORKSPACE/kernel.log" || \
+            echo "(kernels logs returned non-zero)" | tee -a "$GITHUB_WORKSPACE/kernel.log"
 
       - name: Pull outputs
-        if: steps.poll.outputs.TERMINAL_STATE != 'canceled' && steps.poll.outputs.TERMINAL_STATE != 'cancelled'
         run: |
           set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
@@ -130,10 +136,35 @@ jobs:
           echo "=== downloaded files ==="
           find /tmp/hiws_outputs -type f | sort | head -200
 
-      - name: Upload outputs artifact
+      - name: Publish results to kaggle-results branch
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: kaggle-pipeline-outputs
-          path: /tmp/hiws_outputs
-          retention-days: 7
+        run: |
+          set -euo pipefail
+          # Copy everything we want to keep into the workspace.
+          mkdir -p results figures artifacts
+          cp -r /tmp/hiws_outputs/* results/ 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
+          # Write a run summary.
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
+          cat > RUN_SUMMARY.md << EOF
+# Kaggle pipeline run summary
+
+- Kernel: \`$REF\`
+- Terminal state: \`$TERMINAL\`
+- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+## Contents
+- \`poll.log\` — poll loop output (raw kaggle kernels status responses)
+- \`kernel.log\` — captured kernel execution logs
+- \`results/\` — CSVs and figures produced by the pipeline
+- \`artifacts/\` — large parquet/npy artifacts
+EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B kaggle-results
+          git add -A
+          git commit -q -m "kaggle-results: pipeline run ($TERMINAL) @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          git push -f origin kaggle-results
+          echo "Results pushed to kaggle-results branch"
