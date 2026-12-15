@@ -42,7 +42,7 @@ jobs:
           cp -r notebooks "$KERNELS/notebooks"
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
-            "id": "hiws-pipeline",
+            "id": "vasavigneswar/hiws-pipeline",
             "title": "HIWS Pipeline",
             "code_file": "00_run_all.ipynb",
             "language": "python",
@@ -67,14 +67,16 @@ jobs:
             cat /tmp/push.log
             exit 1
           fi
-          USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
-          USERNAME=${USERNAME:-}
-          if [ -n "$USERNAME" ]; then
-            echo "KERNEL_REF=${USERNAME}/hiws-pipeline" >> "$GITHUB_OUTPUT"
-            echo "Pushed kernel as: ${USERNAME}/hiws-pipeline"
+          REF=$(sed -n 's#.*kaggle.com/code/##p' /tmp/push.log | head -1)
+          REF=${REF:-}
+          if [ -n "$REF" ]; then
+            echo "KERNEL_REF=$REF" >> "$GITHUB_OUTPUT"
+            echo "Pushed kernel as: $REF"
           else
-            echo "KERNEL_REF=hiws-pipeline" >> "$GITHUB_OUTPUT"
-            echo "Could not resolve username; using bare slug"
+            USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
+            USERNAME=${USERNAME:-vasavigneswar}
+            echo "KERNEL_REF=${USERNAME}/hiws-pipeline" >> "$GITHUB_OUTPUT"
+            echo "Could not parse ref from push output; using ${USERNAME}/hiws-pipeline"
           fi
 
       - name: Poll until terminal
