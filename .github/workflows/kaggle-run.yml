@@ -46,7 +46,7 @@ jobs:
           cp -r src "$KERNELS/src"
           cp -r notebooks "$KERNELS/notebooks"
           # id is the bare slug; the CLI resolves the owner from the
-          # authenticated token via introspection.
+          # authenticated token via introspection, so no username needed.
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
             "id": "hiws-pipeline",
@@ -63,58 +63,58 @@ jobs:
           EOF
           ls -la "$KERNELS"
 
-      - name: Push kernel and run
+      - name: Push kernel
         id: push
         run: |
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
           kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200
-          # Determine the full kernel ref for status/output polling.
-          USERNAME=$(kaggle config view 2>/dev/null | awk -F': ' '/^- username/{print $2; exit}')
-          if [ -z "$USERNAME" ]; then
-            echo "Could not resolve Kaggle username; using bare slug"
-            KERNEL_REF="hiws-pipeline"
-          else
-            KERNEL_REF="${USERNAME}/hiws-pipeline"
-          fi
-          echo "KERNEL_REF=$KERNEL_REF" >> "$GITHUB_OUTPUT"
-          echo "Pushed kernel as: $KERNEL_REF"
+          # Bare slug is enough: kaggle kernels status/output resolve the
+          # owner automatically from the authenticated token.
+          echo "KERNEL_REF=hiws-pipeline" >> "$GITHUB_OUTPUT"
+          echo "Pushed kernel: hiws-pipeline"
 
       - name: Poll until terminal
         id: poll
         run: |
-          set -euo pipefail
+          # Deliberately do NOT use `set -e` here: kaggle kernels status can
+          # return non-zero while the kernel is still starting/running, and a
+          # single transient failure must not abort the whole poll loop.
+          set -uo pipefail
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TTL="${{ inputs.ttl_minutes }}"
           DEADLINE=$(( $(date +%s) + TTL*60 ))
-          echo "Polling $REF (budget ${TTL} min)..."
-          while :; do
+          echo "Polling '$REF' (budget ${TTL} min)..."
+          TERMINAL=""
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
             STATE=$(kaggle kernels status "$REF" 2>/dev/null | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
-            echo "[$(date -u +%H:%M:%S)] status: ${STATE:-<unknown>}"
+            STATE=${STATE:-unknown}
+            echo "[$(date -u +%H:%M:%S)] status: $STATE"
             case "$STATE" in
               succeeded|failed|error|canceled|cancelled)
-                echo "TERMINAL_STATE=$STATE"
-                echo "TERMINAL_STATE=$STATE" >> "$GITHUB_OUTPUT"
+                TERMINAL="$STATE"
                 break ;;
             esac
-            if [ "$(date +%s)" -ge "$DEADLINE" ]; then
-              echo "Poll budget exhausted; treating as timeout"
-              echo "TERMINAL_STATE=timeout" >> "$GITHUB_OUTPUT"
-              break
-            fi
             sleep 30
           done
+          if [ -z "$TERMINAL" ]; then
+            TERMINAL="timeout"
+            echo "Poll budget exhausted; treating as timeout"
+          fi
+          echo "TERMINAL_STATE=$TERMINAL"
+          echo "TERMINAL_STATE=$TERMINAL" >> "$GITHUB_OUTPUT"
 
       - name: Pull outputs
         if: steps.poll.outputs.TERMINAL_STATE != 'canceled' && steps.poll.outputs.TERMINAL_STATE != 'cancelled'
         run: |
-          set -euo pipefail
+          set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           mkdir -p /tmp/hiws_outputs
-          kaggle kernels output "$REF" -p /tmp/hiws_outputs || \
-            echo "WARNING: kernel output pull returned non-zero; preserving whatever was downloaded"
+          kaggle kernels output "$REF" -p /tmp/hiws_outputs
+          RC=$?
+          echo "kaggle kernels output exit code: $RC"
           echo "=== downloaded files ==="
-          find /tmp/hiws_outputs -type f | head -100
+          find /tmp/hiws_outputs -type f | sort | head -200
 
       - name: Upload outputs artifact
         if: always()
