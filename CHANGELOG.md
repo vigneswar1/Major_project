@@ -11,6 +11,21 @@ re-run the whole pipeline on Kaggle with the `HIWS_RESULTS_V2_FINAL.zip` bundle.
 `ALPHA=0.05`, `SEEDS=(42,7,123)`, splits/labels, additive-only greedy threat model) is not
 modified; every number is backed by a saved `results/` artifact.
 
+### Project A — identity-relation behavioural detection branch
+- New `src/project_a/` package implementing the four-component contribution **alongside** (not
+  replacing) the HIWS detector: identity-relation profiling (median/MAD + smoothed categorical
+  probabilities with a support fallback chain), relation anomaly scoring (numerical deviation +
+  categorical surprise + novelty + temporal, aggregated mean/max/top-k), ECDF-normalised λ-fusion
+  with the fusion weight selected on validation (or a predefined default — never tuned on test),
+  and conformal calibration of the combined score.
+- Explainable final detector (`ProjectADetector`) emitting embedding score, relation score,
+  combined score, calibration p-value, prediction and a reason.
+- E0–E6 evaluation matrix with recall-at-fixed-FPR as the primary measure.
+- Nine staged notebooks (`notebooks/pa_00..pa_08`), thin wrappers over `src/project_a/`.
+- `tests/test_project_a.py` (12 tests). Full suite: 187 passed, 1 skipped.
+- Review notes (data-split discrepancy, no-labelled-validation handling, baseline-audit target)
+  recorded in `PROJECT_A.md`.
+
 ### WP1 — correct alert threshold + forensic diagnostics
 - **Fixed the headline `ball` threshold bug.** The v1 multiseed aggregate alerted on raw
   `score > 1.0`; the detector's real alert is the **normalised** score `s_norm > 1.0`
