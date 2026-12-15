@@ -1,0 +1,125 @@
+name: Kaggle Pipeline Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      kaggle_token:
+        description: 'Kaggle API token (KGAT_...)'
+        required: true
+        type: string
+      ttl_minutes:
+        description: 'Max minutes to wait for the kernel to finish'
+        required: false
+        default: '300'
+        type: string
+
+jobs:
+  run-pipeline:
+    # The kernel itself runs on Kaggle (GPU_T4); this job only pushes,
+    # polls until terminal, and pulls the outputs back. The run is ~110 min,
+    # so a 300-min poll budget is ample.
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+          python -c "import kaggle; print('kaggle CLI ready')"
+
+      - name: Configure Kaggle auth
+        run: |
+          mkdir -p ~/.kaggle
+          printf '%s' "${{ inputs.kaggle_token }}" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+          kaggle config view 2>&1 | head -5 || true
+
+      - name: Assemble kernel folder
+        run: |
+          set -euo pipefail
+          KERNELS=/tmp/hiws_kernel
+          rm -rf "$KERNELS" && mkdir -p "$KERNELS"
+          cp notebooks/00_run_all.ipynb "$KERNELS/"
+          cp -r src "$KERNELS/src"
+          cp -r notebooks "$KERNELS/notebooks"
+          # id is the bare slug; the CLI resolves the owner from the
+          # authenticated token via introspection.
+          cat > "$KERNELS/kernel-metadata.json" << 'EOF'
+          {
+            "id": "hiws-pipeline",
+            "title": "Hiding in Wide Spheres - full pipeline",
+            "code_file": "00_run_all.ipynb",
+            "language": "python",
+            "kernel_type": "notebook",
+            "is_private": true,
+            "enable_gpu": true,
+            "enable_internet": true,
+            "dataset_sources": ["vasavigneswar/provagent-cadets-e3"],
+            "machine_shape": "NvidiaTeslaT4"
+          }
+          EOF
+          ls -la "$KERNELS"
+
+      - name: Push kernel and run
+        id: push
+        run: |
+          set -euo pipefail
+          KERNELS=/tmp/hiws_kernel
+          kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200
+          # Determine the full kernel ref for status/output polling.
+          USERNAME=$(kaggle config view 2>/dev/null | awk -F': ' '/^- username/{print $2; exit}')
+          if [ -z "$USERNAME" ]; then
+            echo "Could not resolve Kaggle username; using bare slug"
+            KERNEL_REF="hiws-pipeline"
+          else
+            KERNEL_REF="${USERNAME}/hiws-pipeline"
+          fi
+          echo "KERNEL_REF=$KERNEL_REF" >> "$GITHUB_OUTPUT"
+          echo "Pushed kernel as: $KERNEL_REF"
+
+      - name: Poll until terminal
+        id: poll
+        run: |
+          set -euo pipefail
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TTL="${{ inputs.ttl_minutes }}"
+          DEADLINE=$(( $(date +%s) + TTL*60 ))
+          echo "Polling $REF (budget ${TTL} min)..."
+          while :; do
+            STATE=$(kaggle kernels status "$REF" 2>/dev/null | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
+            echo "[$(date -u +%H:%M:%S)] status: ${STATE:-<unknown>}"
+            case "$STATE" in
+              succeeded|failed|error|canceled|cancelled)
+                echo "TERMINAL_STATE=$STATE"
+                echo "TERMINAL_STATE=$STATE" >> "$GITHUB_OUTPUT"
+                break ;;
+            esac
+            if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+              echo "Poll budget exhausted; treating as timeout"
+              echo "TERMINAL_STATE=timeout" >> "$GITHUB_OUTPUT"
+              break
+            fi
+            sleep 30
+          done
+
+      - name: Pull outputs
+        if: steps.poll.outputs.TERMINAL_STATE != 'canceled' && steps.poll.outputs.TERMINAL_STATE != 'cancelled'
+        run: |
+          set -euo pipefail
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          mkdir -p /tmp/hiws_outputs
+          kaggle kernels output "$REF" -p /tmp/hiws_outputs || \
+            echo "WARNING: kernel output pull returned non-zero; preserving whatever was downloaded"
+          echo "=== downloaded files ==="
+          find /tmp/hiws_outputs -type f | head -100
+
+      - name: Upload outputs artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kaggle-pipeline-outputs
+          path: /tmp/hiws_outputs
+          retention-days: 7
