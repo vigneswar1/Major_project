@@ -3,10 +3,18 @@
 This document is written for an **automation agent** that uses the user's Kaggle API credentials to
 run the pipeline end to end on Kaggle, then bring the results back and upload them to Google Drive.
 
-The pipeline is a set of ten thin notebooks in `notebooks/` plus an importable `src/` package. All
-logic lives in `src/`; the notebooks only wire stages together. Two notebooks print hard gates:
-**04 → GATE 1** (ROC-AUC ≥ 0.70) and **07 → GATE 2** (realised FPR 0.03–0.08). A failed gate stops
-the pipeline.
+The pipeline is a set of thin notebooks in `notebooks/` plus an importable `src/` package. All
+logic lives in `src/`; the notebooks only wire stages together. The **HIWS** stages are
+`01_probe` → `02_build_graph` → `03_representations` → `04_detector_baseline` → `05_vulnerability_map`
+→ `06_attack` → `07_defense` → `08_attack_vs_defense` → `09_multiseed_strict`. Two notebooks print
+hard gates: **04 → GATE 1** (ROC-AUC ≥ 0.70) and **07 → GATE 2** (realised FPR 0.03–0.08). A failed
+gate stops the HIWS pipeline.
+
+After the HIWS pipeline completes, the orchestrator runs the **Project A** branch
+(`pa_00_baseline_audit` → `pa_08_final_evaluation`): an identity-relation behavioural detection
+branch added alongside (not replacing) the HIWS detector. The Project A stages run with **tolerant
+error handling** — a Project A stage failure is reported but does not abort the chain, so the
+completed HIWS results are never masked. See `PROJECT_A.md` for the method.
 
 ---
 
@@ -48,9 +56,9 @@ you push each stage as its **own** kernel, each kernel gets a wiped working dire
 stage will not find the previous stage's output.
 
 Therefore: **run the whole pipeline in ONE kernel session.** The repo ships
-`notebooks/00_run_all.ipynb`, an orchestrator that runs stages 01→09 in a single session via
-`papermill`, preserving the shared folder. Push that one kernel; do **not** push the stages
-individually.
+`notebooks/00_run_all.ipynb`, an orchestrator that runs stages 01→09 (HIWS) then the Project A
+stages `pa_00`→`pa_08` in a single session via `papermill`, preserving the shared folder. Push that
+one kernel; do **not** push the stages individually.
 
 The orchestrator stops the chain if any stage raises — which includes a failed gate (the gate
 notebooks call `raise SystemExit` on failure), so "stop on failed gate" is enforced automatically.
@@ -154,13 +162,21 @@ repo checkout under `/kaggle/working/hiws/`), plus the large parquet/npy artifac
 
 - `GATE 1 PASSED` appears (from stage 04), with its measured ROC-AUC.
 - `GATE 2 PASSED` appears (from stage 07), with its measured realised FPR.
-- `PIPELINE COMPLETE` appears at the end of the orchestrator.
+- `HIWS PIPELINE COMPLETE` appears after the HIWS stages.
+- `PROJECT A COMPLETE` appears after the Project A stages (lists the stages that ran).
 - `results/` contains at least: `target_identities.csv`, `attack_hiws.csv`,
   `attack_defended_hiws.csv`, `ablation.csv`, `strict_checklist.csv`, and the multiseed aggregate.
+- `results/` also contains the Project A outputs: `baseline_audit.csv`,
+  `relation_aggregation_ablation.csv`, `project_a_predictions.csv`, `project_a_evaluation.csv`,
+  `project_a_per_identity.csv`; and `artifacts/` (or the artifact root) contains
+  `relation_features.parquet`, `relation_scores.parquet`, `combined_scores.parquet`,
+  `fusion_config.json`, `conformal_profiles.json`.
 
-If the log shows `PIPELINE STOPPED at <stage>` or a `PapermillExecutionError`, the run failed at that
-stage. Read the traceback in `kaggle kernels logs`, fix the cause (or report it to the user), and
-re-push.
+If the log shows `HIWS PIPELINE STOPPED at <stage>` or a `PapermillExecutionError` in a HIWS
+stage, the run failed at that stage. Read the traceback in `kaggle kernels logs`, fix the cause
+(or report it to the user), and re-push. A `PROJECT A FAILED stages: [...]` line means the HIWS
+pipeline succeeded but one or more Project A stages failed — the HIWS results are still valid;
+inspect the Project A traceback separately.
 
 ---
 
@@ -170,8 +186,13 @@ After a successful run, upload the results and figures to Drive so the user can 
 agent's Drive tool can upload files from the local machine:
 
 - `results/*.csv` — detection metrics, vulnerability map + target list, attack results,
-  ablation, multiseed aggregates, STRICT checklist.
-- `figures/*.png` — the six figures.
+  ablation, multiseed aggregates, STRICT checklist, **plus the Project A outputs**
+  (`baseline_audit.csv`, `relation_aggregation_ablation.csv`, `project_a_predictions.csv`,
+  `project_a_evaluation.csv`, `project_a_per_identity.csv`).
+- `figures/*.png` — the publication figures.
+- The Project A artifacts under the artifact root (`relation_features.parquet`,
+  `relation_scores.parquet`, `combined_scores.parquet`, `fusion_config.json`,
+  `conformal_profiles.json`, `relation_support.csv`, `calibration_support.csv`).
 - Optionally the full output folder `/tmp/hiws_outputs` as a zip for the large parquet/npy
   artifacts (notebook outputs can be large; compress before uploading).
 

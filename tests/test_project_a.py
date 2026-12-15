@@ -282,3 +282,125 @@ def test_per_identity_metrics():
     table = per_identity_metrics(scores, labels, identities)
     assert table.iloc[0]["roc_auc"] == pytest.approx(1.0)
     assert table.iloc[0]["n_attack"] == 2
+
+
+# --- end-to-end notebook-flow integration (mirrors pa_00..pa_08 on synthetic data) ----------
+def _build_embeddings_table(n_train, n_cal, n_test, dim=config.EMB_DIM, seed=7):
+    """Synthetic embeddings table with the columns the notebooks expect."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for split_name, n, base in (("train", n_train, 0.0), ("cal", n_cal, 0.3), ("test", n_test, 0.6)):
+        for i in range(n):
+            z = rng.normal(base, 0.1, dim)
+            rows.append({"node_id": i, "identity": "nginx" if i % 2 == 0 else "sshd",
+                         "period": 0, "split": {"train": 0, "cal": 1, "test": 2}[split_name],
+                         "split_name": split_name, "label": "benign",
+                         "benign_reference": split_name in ("train", "cal")})
+            for j in range(dim):
+                rows[-1][f"z{j:02d}"] = float(z[j])
+    return pd.DataFrame(rows)
+
+
+def test_project_a_notebook_flow_end_to_end(tmp_path):
+    """Mirror the pa_00..pa_08 notebook flow on synthetic data to catch runtime/alignment errors."""
+    from src.data import splits as splits_module
+    from src.detector import ball
+    from src.project_a import (calibrate_combined, ecdf_normalize, extract_relation_features,
+                               fit_relation_profiles, fuse_scores, score_relation,
+                               select_fusion_weight)
+    from src.project_a.detection import ProjectADetector
+    from src.project_a.evaluation import evaluate_experiments, per_identity_metrics
+
+    # --- pa_00/01 inputs: embeddings table + edges --------------------------------------
+    table = _build_embeddings_table(40, 20, 30)
+    # make ~10 test rows attacks (single .loc assignment, no chained assignment)
+    test_idx = table.index[table["split_name"] == "test"]
+    table.loc[test_idx, "label"] = "benign"
+    table.loc[test_idx[:10], "label"] = "attack"
+    table.loc[test_idx, "benign_reference"] = False
+
+    # edges: node 0 (nginx) reads files in train/cal, writes to net in some test rows
+    node_types = np.array([1, 2, 3, 2, 2, 3], dtype=np.int8)
+    event_names = {0: "READ", 1: "WRITE", 2: "CONNECT"}
+    edges_rows = []
+    for i, (_, row) in enumerate(table.iterrows()):
+        is_attack = row["label"] == "attack"
+        n = 12
+        for k in range(n):
+            ts = config.utc_ns("2018-04-03 01:00:00") + (i * 100 + k) * 10**7
+            if row["split_name"] == "test":
+                ts = config.utc_ns("2018-04-05 14:00:00") + (i * 100 + k) * 10**7
+            etype = 1 if (is_attack and k < 4) else 0
+            edges_rows.append({"ts": ts, "seq": k, "etype": etype, "subj": int(row["node_id"]),
+                               "obj1": 2 if etype == 0 else 3, "obj2": -1, "syscall_id": etype})
+    edges = pd.DataFrame(edges_rows)
+
+    # --- pa_01: relation features ---------------------------------------------------------
+    observations = table[["node_id", "identity", "period", "split"]].reset_index(drop=True)
+    out = extract_relation_features(edges, node_types, event_names, observations)
+    feats = out["features"]
+    assert len(feats) == len(table)
+
+    # --- pa_02: profiles (train split) ---------------------------------------------------
+    train_mask = (table["split_name"].to_numpy() == "train")
+    profile = fit_relation_profiles(feats.loc[train_mask], out["relation_type_counts"],
+                                    out["dest_category_counts"], out["transition_counts"],
+                                    table.loc[train_mask, "identity"].to_numpy())
+
+    # --- pa_03: relation scoring ----------------------------------------------------------
+    rel = score_relation(feats, out["relation_type_counts"], out["dest_category_counts"],
+                         profile, table["identity"].to_numpy(), aggregation="top_k")
+
+    # --- pa_04: fusion (ball s_norm + relation score, ECDF refs from cal) ------------------
+    ref = table["benign_reference"].to_numpy(bool)
+    ball_model = ball.fit_ball(table.loc[ref, [f"z{j:02d}" for j in range(config.EMB_DIM)]].to_numpy(),
+                               table.loc[ref, "identity"].to_numpy())
+    ZCOLS = [f"z{j:02d}" for j in range(config.EMB_DIM)]
+    emb_all = ball.score_balls(table[ZCOLS].to_numpy(), table["identity"].to_numpy(),
+                               ball_model)["s_norm"]
+    cal_mask = (table["split_name"].to_numpy() == "cal")
+    labels = (table["label"].to_numpy() == config.LABEL_ATTACK).astype(int)
+    selection = select_fusion_weight(emb_all, rel["relation_score"], labels,
+                                     emb_reference=emb_all[cal_mask],
+                                     rel_reference=rel["relation_score"][cal_mask])
+    lam = selection["lambda"]
+    combined = fuse_scores(emb_all, rel["relation_score"], lam,
+                           emb_all[cal_mask], rel["relation_score"][cal_mask])
+
+    # --- pa_05: calibration (cal split) --------------------------------------------------
+    cal = calibrate_combined(combined[cal_mask], table.loc[cal_mask, "identity"].to_numpy())
+    cal["per_identity_scores"] = {}
+    for ident in np.unique(table.loc[cal_mask, "identity"]):
+        m = (table.loc[cal_mask, "identity"] == ident).to_numpy()
+        cal["per_identity_scores"][str(ident)] = combined[cal_mask][m]
+    cal["calibration_scores"] = combined[cal_mask]
+
+    # --- pa_06: final detector on test rows ----------------------------------------------
+    def embedding_scorer(embeddings, identities):
+        return ball.score_balls(embeddings, identities, ball_model)["s_norm"]
+    detector = ProjectADetector(embedding_scorer=embedding_scorer, relation_profile=profile,
+                                fusion_lambda=lam, calibration=cal)
+    test_mask = (table["split_name"].to_numpy() == "test")
+    result = detector.score(table.loc[test_mask, ZCOLS].to_numpy(),
+                            table.loc[test_mask, "identity"].to_numpy(),
+                            feats.loc[test_mask], out["relation_type_counts"],
+                            out["dest_category_counts"],
+                            relation_score=rel["relation_score"][test_mask])
+    assert len(result) == int(test_mask.sum())
+    assert set(result["final_prediction"]) <= {"normal", "suspicious"}
+
+    # --- pa_08: evaluation ---------------------------------------------------------------
+    test_labels = labels[test_mask]
+    test_ids = table.loc[test_mask, "identity"].to_numpy()
+    score_map = {
+        "E1_sphere": emb_all[test_mask],
+        "E3_relation_only": rel["relation_score"][test_mask],
+        "E5_combined_calibrated": combined[test_mask],
+    }
+    table_e = evaluate_experiments(score_map, test_labels, test_ids)
+    assert len(table_e) == 7
+    per_id = per_identity_metrics(combined[test_mask], test_labels, test_ids)
+    assert len(per_id) >= 1
+    # the combined score should separate attacks from benign at least as well as random
+    e5 = table_e[table_e["experiment"] == "E5_combined_calibrated"].iloc[0]
+    assert e5["roc_auc"] >= 0.5
