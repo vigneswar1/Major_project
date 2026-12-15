@@ -12,6 +12,8 @@ on:
         required: false
         default: '300'
         type: string
+  repository_dispatch:
+    types: [kaggle-run]
 
 permissions:
   contents: write
@@ -33,7 +35,7 @@ jobs:
       - name: Configure Kaggle auth
         run: |
           mkdir -p ~/.kaggle
-          printf '%s' "${{ inputs.kaggle_token }}" > ~/.kaggle/access_token
+          printf '%s' "${{ github.event.inputs.kaggle_token || github.event.client_payload.kaggle_token }}" > ~/.kaggle/access_token
           chmod 600 ~/.kaggle/access_token
           kaggle config view 2>&1 | head -5 || true
 
@@ -82,7 +84,7 @@ jobs:
         run: |
           set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
-          TTL="${{ inputs.ttl_minutes }}"
+          TTL="${{ github.event.inputs.ttl_minutes || github.event.client_payload.ttl_minutes || '300' }}"
           mkdir -p /tmp/hiws_outputs
           LOG="$GITHUB_WORKSPACE/poll.log"
           DEADLINE=$(( $(date +%s) + ${TTL}*60 ))
