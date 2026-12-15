@@ -47,7 +47,7 @@ jobs:
             "code_file": "00_run_all.ipynb",
             "language": "python",
             "kernel_type": "notebook",
-            "is_private": true,
+            "is_private": false,
             "enable_gpu": true,
             "enable_internet": true,
             "dataset_sources": ["vasavigneswar/provagent-cadets-e3"],
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
-          kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200
+          kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200 2>&1 | tee /tmp/push.log
           USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
           USERNAME=${USERNAME:-}
           if [ -n "$USERNAME" ]; then
@@ -139,6 +139,7 @@ jobs:
           cp -r /tmp/hiws_outputs/* results/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
+          cp /tmp/push.log . 2>/dev/null || true
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
           {
