@@ -15,9 +15,6 @@ on:
 
 jobs:
   run-pipeline:
-    # The kernel itself runs on Kaggle (GPU_T4); this job only pushes,
-    # polls until terminal, and pulls the outputs back. The run is ~110 min,
-    # so a 300-min poll budget is ample.
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
@@ -45,8 +42,6 @@ jobs:
           cp notebooks/00_run_all.ipynb "$KERNELS/"
           cp -r src "$KERNELS/src"
           cp -r notebooks "$KERNELS/notebooks"
-          # id is the bare slug; the CLI resolves the owner from the
-          # authenticated token via introspection, so no username needed.
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
             "id": "hiws-pipeline",
@@ -69,40 +64,59 @@ jobs:
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
           kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200
-          # Bare slug is enough: kaggle kernels status/output resolve the
-          # owner automatically from the authenticated token.
-          echo "KERNEL_REF=hiws-pipeline" >> "$GITHUB_OUTPUT"
-          echo "Pushed kernel: hiws-pipeline"
+          # Resolve the Kaggle username from the authenticated config so the
+          # poll/output commands can use the full owner/slug ref.
+          USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
+          USERNAME=${USERNAME:-}
+          if [ -n "$USERNAME" ]; then
+            echo "KERNEL_REF=${USERNAME}/hiws-pipeline" >> "$GITHUB_OUTPUT"
+            echo "Pushed kernel as: ${USERNAME}/hiws-pipeline"
+          else
+            echo "KERNEL_REF=hiws-pipeline" >> "$GITHUB_OUTPUT"
+            echo "Could not resolve username; using bare slug hiws-pipeline"
+          fi
 
       - name: Poll until terminal
         id: poll
         run: |
-          # Deliberately do NOT use `set -e` here: kaggle kernels status can
-          # return non-zero while the kernel is still starting/running, and a
-          # single transient failure must not abort the whole poll loop.
-          set -uo pipefail
+          set +e
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TTL="${{ inputs.ttl_minutes }}"
-          DEADLINE=$(( $(date +%s) + TTL*60 ))
-          echo "Polling '$REF' (budget ${TTL} min)..."
+          LOGDIR=/tmp/hiws_outputs
+          mkdir -p "$LOGDIR"
+          LOG="$LOGDIR/poll.log"
+          DEADLINE=$(( $(date +%s) + ${TTL}*60 ))
+          echo "Polling '$REF' (budget ${TTL} min)" | tee "$LOG"
           TERMINAL=""
+          UNKNOWN_STREAK=0
           while [ "$(date +%s)" -lt "$DEADLINE" ]; do
-            STATE=$(kaggle kernels status "$REF" 2>/dev/null | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
+            OUT=$(kaggle kernels status "$REF" 2>&1)
+            RC=$?
+            echo "[$(date -u +%H:%M:%S)] rc=$RC :: $OUT" | tee -a "$LOG"
+            STATE=$(echo "$OUT" | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
             STATE=${STATE:-unknown}
-            echo "[$(date -u +%H:%M:%S)] status: $STATE"
             case "$STATE" in
               succeeded|failed|error|canceled|cancelled)
                 TERMINAL="$STATE"
                 break ;;
+              unknown)
+                UNKNOWN_STREAK=$((UNKNOWN_STREAK+1))
+                # If we cannot parse a status for several consecutive polls,
+                # stop early rather than waiting the whole budget.
+                if [ "$UNKNOWN_STREAK" -ge 6 ]; then
+                  TERMINAL="status_error"
+                  echo "Could not parse kernel status after $UNKNOWN_STREAK attempts" | tee -a "$LOG"
+                  break
+                fi ;;
+              *)
+                UNKNOWN_STREAK=0 ;;
             esac
             sleep 30
           done
-          if [ -z "$TERMINAL" ]; then
-            TERMINAL="timeout"
-            echo "Poll budget exhausted; treating as timeout"
-          fi
-          echo "TERMINAL_STATE=$TERMINAL"
+          [ -z "$TERMINAL" ] && TERMINAL="timeout"
+          echo "TERMINAL_STATE=$TERMINAL" | tee -a "$LOG"
           echo "TERMINAL_STATE=$TERMINAL" >> "$GITHUB_OUTPUT"
+          echo "Poll finished: $TERMINAL"
 
       - name: Pull outputs
         if: steps.poll.outputs.TERMINAL_STATE != 'canceled' && steps.poll.outputs.TERMINAL_STATE != 'cancelled'
