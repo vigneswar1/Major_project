@@ -17,6 +17,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Full history: the publish step pushes a new temp branch, which GitHub
+          # rejects from a shallow clone ("shallow update not allowed").
+          fetch-depth: 0
 
       - name: Install Kaggle CLI
         run: |
