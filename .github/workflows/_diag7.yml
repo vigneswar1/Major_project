@@ -1,0 +1,107 @@
+name: Kaggle FS Layout Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+
+      - name: Configure auth
+        run: |
+          mkdir -p ~/.kaggle
+          TOKEN="${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}"
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+
+      - name: Assemble diag kernel folder (mirrors kaggle-runner layout)
+        run: |
+          set -euo pipefail
+          KERNELS=/tmp/diag_kernel
+          rm -rf "$KERNELS" && mkdir -p "$KERNELS"
+          cp notebooks/diag_fs.ipynb "$KERNELS/"
+          cp -r src "$KERNELS/src"
+          cp -r notebooks "$KERNELS/notebooks"
+          cat > "$KERNELS/kernel-metadata.json" << 'EOF'
+          {
+            "id": "vasavigneswar/hiws-fs-diag",
+            "title": "HIWS FS Diagnostic",
+            "code_file": "diag_fs.ipynb",
+            "language": "python",
+            "kernel_type": "notebook",
+            "is_private": false,
+            "enable_gpu": false,
+            "enable_internet": true,
+            "dataset_sources": ["vasavigneswar/provagent-cadets-e3"],
+            "machine_shape": "NvidiaTeslaT4"
+          }
+          EOF
+          ls -la "$KERNELS"
+
+      - name: Push diag kernel
+        id: push
+        run: |
+          set -euo pipefail
+          kaggle kernels push -p /tmp/diag_kernel --accelerator GPU_T4 2>&1 | tee /tmp/diag7_push.log
+          if grep -qi "kernel push error\|invalid slug" /tmp/diag7_push.log; then
+            echo "=== PUSH FAILED ==="
+            cat /tmp/diag7_push.log
+            exit 1
+          fi
+          REF=$(sed -n 's#.*kaggle.com/code/##p' /tmp/diag7_push.log | head -1)
+          echo "KERNEL_REF=$REF" >> "$GITHUB_OUTPUT"
+          echo "Pushed: $REF"
+
+      - name: Poll for completion
+        id: poll
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          LOG="/tmp/diag7_poll.log"
+          DEADLINE=$(( $(date +%s) + 90*60 ))
+          echo "Polling '$REF'" > "$LOG"
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            OUT=$(kaggle kernels status "$REF" 2>&1)
+            STATE=$(echo "$OUT" | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
+            STATE=${STATE:-unknown}
+            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//')
+            echo "[$(date -u +%H:%M:%S)] :: $STATE" | tee -a "$LOG"
+            case "$STATE" in
+              succeeded|failed|error|canceled|cancelled)
+                echo "TERMINAL=$STATE" | tee -a "$LOG"
+                break ;;
+            esac
+            sleep 30
+          done
+
+      - name: Capture diag kernel logs
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          echo "=== Capturing diag7 kernel logs ===" > /tmp/diag7_kernel.log
+          kaggle kernels logs "$REF" 2>&1 | tee -a /tmp/diag7_kernel.log || echo "(logs rc nonzero)" | tee -a /tmp/diag7_kernel.log
+
+      - name: Publish diag7
+        if: always()
+        run: |
+          set -euo pipefail
+          cp /tmp/diag7_poll.log ./DIAG7_POLL.txt
+          cp /tmp/diag7_kernel.log ./DIAG7_KERNEL.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B kaggle-results
+          git add -A
+          git commit -q -m "kaggle-results: FS layout diagnostic @ $(date -u +%Y-%m-%dT%H:%M:%SZ)" || true
+          git push -f origin kaggle-results
+          echo "diag7 published"
