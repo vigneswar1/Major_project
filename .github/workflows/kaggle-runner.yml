@@ -208,7 +208,14 @@ jobs:
         run: |
           set -uo pipefail
           mkdir -p results
-          cp -r /tmp/hiws_outputs/* results/ 2>/dev/null || true
+          # Copy pipeline outputs but EXCLUDE the extracted repo (intermediate code,
+          # not results). Only copy top-level entries except hiws_repo/.
+          for item in /tmp/hiws_outputs/*; do
+            [ -e "$item" ] || continue
+            base=$(basename "$item")
+            if [ "$base" = "hiws_repo" ]; then continue; fi
+            cp -r "$item" results/ 2>/dev/null || true
+          done
           cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
           cp /tmp/push.log . 2>/dev/null || true
@@ -217,6 +224,16 @@ jobs:
           cp "$GITHUB_WORKSPACE/ds_wait.log" . 2>/dev/null || true
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
+          # Remove files exceeding GitHub's 50 MB recommended limit. Files over
+          # 100 MB are hard-blocked by the pre-receive hook and would fail the push.
+          # Large intermediate data (corpus.txt, edges.parquet) is excluded; the
+          # actual results (CSVs, figures, summaries) are kept.
+          EXCLUDED=""
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            EXCLUDED="$EXCLUDED$f\n"
+            rm -f "$f"
+          done < <(find results -type f -size +50M 2>/dev/null)
           {
             echo "# Kaggle pipeline run summary"
             echo ""
@@ -228,6 +245,13 @@ jobs:
             echo "- \`poll.log\` - poll loop output (raw kaggle kernels status responses)"
             echo "- \`kernel.log\` - captured kernel execution logs"
             echo "- \`results/\` - CSVs and figures produced by the pipeline"
+            if [ -n "$EXCLUDED" ]; then
+              echo ""
+              echo "## Excluded large files (>50 MB, too large for Git)"
+              echo '```'
+              echo -e "$EXCLUDED"
+              echo '```'
+            fi
           } > RUN_SUMMARY.md
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
