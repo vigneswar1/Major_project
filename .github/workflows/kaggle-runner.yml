@@ -97,8 +97,8 @@ jobs:
             echo "[$(date -u +%H:%M:%S)] rc=$RC :: $OUT" | tee -a "$LOG"
             STATE=$(echo "$OUT" | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
             STATE=${STATE:-unknown}
-            # Strip the KernelWorkerStatus. prefix so we match bare terminal states
-            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//')
+            # Strip the KernelWorkerStatus. prefix and lowercase so we match bare terminal states
+            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//' | tr '[:upper:]' '[:lower:]')
             case "$STATE" in
               succeeded|failed|error|canceled|cancelled)
                 TERMINAL="$STATE"
