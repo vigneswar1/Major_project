@@ -32,14 +32,38 @@ jobs:
           chmod 600 ~/.kaggle/access_token
           kaggle config view 2>&1 | head -5 || true
 
+      - name: Assemble and upload repo dataset
+        run: |
+          set -euo pipefail
+          # Kaggle only deploys the code_file notebook to /kaggle/working/; other files
+          # in the kernel folder are NOT placed anywhere. The repo code (src/ + notebooks/)
+          # must travel as a Kaggle dataset, which the notebook extracts at runtime.
+          DS=/tmp/hiws_dataset
+          rm -rf "$DS" && mkdir -p "$DS"
+          cp -r src "$DS/src"
+          cp -r notebooks "$DS/notebooks"
+          cat > "$DS/dataset-metadata.json" << 'EOF'
+          {
+            "id": "vasavigneswar/hiws-repo",
+            "title": "HIWS Repo",
+            "description": "Source code for the HIWS pipeline (src/ + notebooks/). Attached to the hiws-pipeline kernel; the notebook extracts this into the working directory at runtime.",
+            "resource_type": "data"
+          }
+          EOF
+          # Create the dataset, or add a new version if it already exists.
+          if kaggle datasets create -p "$DS" 2>&1 | tee /tmp/ds_create.log; then
+            echo "Dataset created"
+          else
+            echo "Dataset create failed (likely exists); uploading new version"
+            kaggle datasets version -p "$DS" 2>&1 | tee /tmp/ds_version.log
+          fi
+
       - name: Assemble kernel folder
         run: |
           set -euo pipefail
           KERNELS=/tmp/hiws_kernel
           rm -rf "$KERNELS" && mkdir -p "$KERNELS"
           cp notebooks/00_run_all.ipynb "$KERNELS/"
-          cp -r src "$KERNELS/src"
-          cp -r notebooks "$KERNELS/notebooks"
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
             "id": "vasavigneswar/hiws-pipeline",
@@ -50,7 +74,7 @@ jobs:
             "is_private": false,
             "enable_gpu": true,
             "enable_internet": true,
-            "dataset_sources": ["vasavigneswar/provagent-cadets-e3"],
+            "dataset_sources": ["vasavigneswar/provagent-cadets-e3", "vasavigneswar/hiws-repo"],
             "machine_shape": "NvidiaTeslaT4"
           }
           EOF
