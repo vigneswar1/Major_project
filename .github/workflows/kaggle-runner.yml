@@ -202,7 +202,7 @@ jobs:
       - name: Publish results to kaggle-results branch
         if: always()
         run: |
-          set -euo pipefail
+          set -uo pipefail
           mkdir -p results
           cp -r /tmp/hiws_outputs/* results/ 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
@@ -210,6 +210,7 @@ jobs:
           cp /tmp/push.log . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/ds_create.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/ds_version.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_wait.log" . 2>/dev/null || true
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
           {
@@ -228,6 +229,13 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B kaggle-results
           git add -A
-          git commit -q -m "kaggle-results: pipeline run ($TERMINAL) @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          git push -f origin kaggle-results
+          # Allow an empty commit so a no-op run does not fail under pipefail.
+          git commit -q --allow-empty -m "kaggle-results: pipeline run ($TERMINAL) @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "=== pushing kaggle-results branch ==="
+          git push -f origin kaggle-results 2>&1 | tee push_results.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" != "0" ]; then
+            echo "git push failed (rc=$RC); see push_results.log"
+            exit "$RC"
+          fi
           echo "Results pushed to kaggle-results branch"
