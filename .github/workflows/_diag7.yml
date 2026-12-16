@@ -75,7 +75,7 @@ jobs:
             OUT=$(kaggle kernels status "$REF" 2>&1)
             STATE=$(echo "$OUT" | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
             STATE=${STATE:-unknown}
-            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//')
+            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//' | tr '[:upper:]' '[:lower:]')
             echo "[$(date -u +%H:%M:%S)] :: $STATE" | tee -a "$LOG"
             case "$STATE" in
               succeeded|failed|error|canceled|cancelled)
