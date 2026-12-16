@@ -66,6 +66,31 @@ jobs:
           cp /tmp/ds_create.log "$GITHUB_WORKSPACE/ds_create.log" 2>/dev/null || true
           cp /tmp/ds_version.log "$GITHUB_WORKSPACE/ds_version.log" 2>/dev/null || true
 
+      - name: Wait for dataset to be recognized as a valid source
+        run: |
+          set -euo pipefail
+          # Kaggle needs a moment to index a freshly created dataset before it can be
+          # attached to a kernel as a dataset_source. If the kernel is pushed too soon,
+          # Kaggle reports the dataset as "not a valid dataset source" and silently drops
+          # it, so the kernel runs without the repo code. Poll until the dataset appears.
+          SLUG="hiws-repo-v2"
+          LOG="$GITHUB_WORKSPACE/ds_wait.log"
+          echo "Waiting for $SLUG to be recognized as a kernel dataset source" | tee "$LOG"
+          DEADLINE=$(( $(date +%s) + 10*60 ))
+          READY=0
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            if kaggle datasets list 2>/dev/null | grep -q "$SLUG"; then
+              READY=1
+              echo "[$(date -u +%H:%M:%S)] $SLUG is now listed" | tee -a "$LOG"
+              break
+            fi
+            echo "[$(date -u +%H:%M:%S)] $SLUG not yet listed; retrying in 15s" | tee -a "$LOG"
+            sleep 15
+          done
+          if [ "$READY" != "1" ]; then
+            echo "Dataset not recognized after 10 min; kernel push may drop it" | tee -a "$LOG"
+          fi
+
       - name: Assemble kernel folder
         run: |
           set -euo pipefail
