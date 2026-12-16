@@ -35,8 +35,8 @@ jobs:
           cp -r notebooks "$KERNELS/notebooks"
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
-            "id": "vasavigneswar/hiws-fs-diag",
-            "title": "HIWS FS Diagnostic",
+            "id": "vasavigneswar/hiws-fs-diag2",
+            "title": "HIWS FS Diagnostic 2",
             "code_file": "diag_fs.ipynb",
             "language": "python",
             "kernel_type": "notebook",
