@@ -38,6 +38,8 @@ jobs:
           # Kaggle only deploys the code_file notebook to /kaggle/working/; other files
           # in the kernel folder are NOT placed anywhere. The repo code (src/ + notebooks/)
           # must travel as a Kaggle dataset, which the notebook extracts at runtime.
+          # Subdirectories are skipped by default, so use --dir-mode zip (Kaggle unzips
+          # them on mount, preserving the src/ and notebooks/ tree).
           DS=/tmp/hiws_dataset
           rm -rf "$DS" && mkdir -p "$DS"
           cp -r src "$DS/src"
@@ -47,16 +49,21 @@ jobs:
             "id": "vasavigneswar/hiws-repo",
             "title": "HIWS Repo",
             "description": "Source code for the HIWS pipeline (src/ + notebooks/). Attached to the hiws-pipeline kernel; the notebook extracts this into the working directory at runtime.",
-            "resource_type": "data"
+            "licenses": [{"name": "CC0-1.0"}]
           }
           EOF
           # Create the dataset, or add a new version if it already exists.
-          if kaggle datasets create -p "$DS" 2>&1 | tee /tmp/ds_create.log; then
+          # version requires -m (version notes); dir-mode zip keeps the subfolders.
+          if kaggle datasets create -p "$DS" --dir-mode zip 2>&1 | tee /tmp/ds_create.log; then
             echo "Dataset created"
           else
             echo "Dataset create failed (likely exists); uploading new version"
-            kaggle datasets version -p "$DS" 2>&1 | tee /tmp/ds_version.log
+            kaggle datasets version -p "$DS" --dir-mode zip -m "update repo code" 2>&1 | tee /tmp/ds_version.log
           fi
+          # Surface the dataset upload logs in the workspace so the publish step
+          # (if: always()) commits them to kaggle-results for diagnosis.
+          cp /tmp/ds_create.log "$GITHUB_WORKSPACE/ds_create.log" 2>/dev/null || true
+          cp /tmp/ds_version.log "$GITHUB_WORKSPACE/ds_version.log" 2>/dev/null || true
 
       - name: Assemble kernel folder
         run: |
@@ -173,6 +180,8 @@ jobs:
           cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
           cp /tmp/push.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_create.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_version.log" . 2>/dev/null || true
           REF="${{ steps.push.outputs.KERNEL_REF }}"
           TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
           {
