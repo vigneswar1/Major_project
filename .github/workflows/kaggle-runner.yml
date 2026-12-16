@@ -46,8 +46,8 @@ jobs:
           tar -czf "$DS/hiws_repo.tar.gz" src notebooks
           cat > "$DS/dataset-metadata.json" << 'EOF'
           {
-            "id": "vasavigneswar/hiws-repo",
-            "title": "HIWS Repo",
+            "id": "vasavigneswar/hiws-repo-v2",
+            "title": "HIWS Repo v2",
             "description": "Source code for the HIWS pipeline (src/ + notebooks/), bundled as hiws_repo.tar.gz. Attached to the hiws-pipeline kernel; the notebook extracts this into the working directory at runtime.",
             "licenses": [{"name": "CC0-1.0"}]
           }
@@ -82,7 +82,7 @@ jobs:
             "is_private": false,
             "enable_gpu": true,
             "enable_internet": true,
-            "dataset_sources": ["vasavigneswar/provagent-cadets-e3", "vasavigneswar/hiws-repo"],
+            "dataset_sources": ["vasavigneswar/provagent-cadets-e3", "vasavigneswar/hiws-repo-v2"],
             "machine_shape": "NvidiaTeslaT4"
           }
           EOF
