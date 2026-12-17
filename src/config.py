@@ -224,7 +224,10 @@ ATTACK_RNG_SEED = 42
 #: than this many node embeddings, fall back to the degree-frozen approximation and flag the row.
 ATTACK_MAX_AFFECTED_NODES = 20_000
 #: Guard against the first attempt's failure mode where re-embedding silently did nothing.
-ATTACK_VERIFY_RTOL = 1e-4
+#: 1e-3 tolerates float32/float64 accumulation-order drift between the pre-computed
+#: aggregates (float32) and the local update path (float64); a real math bug produces
+#: errors near 1.0, so this still catches the failure mode it is meant to guard against.
+ATTACK_VERIFY_RTOL = 1e-3
 ATTACK_VERIFY_SAMPLE = 64
 
 # --------------------------------------------------------------------------------------
