@@ -141,14 +141,38 @@ def check_accounting(frame: pd.DataFrame) -> dict:
             "n_rows": int(len(frame)), "n_eligible": int(frame["eligible"].sum())}
 
 
-# -- legacy-shape helper retained for notebooks ------------------------------------------
-def records_to_dataframe(records: list[EvasionRecord]) -> pd.DataFrame:
-    return pd.DataFrame([{
-        "node": r.node, "identity": r.identity, "strategy": r.strategy, "budget": r.budget,
-        "flagged_before": r.flagged_before, "flagged_after": r.flagged_after,
-        "eligible": r.flagged_before, "evaded": r.evaded,
-        "injected_objects": r.injected_objects,
-    } for r in records])
+# -- helper for notebooks: build the evasion frame from AttackRow dicts or EvasionRecords ----
+def records_to_dataframe(records) -> pd.DataFrame:
+    """Build the evasion table from ``AttackRow.to_dict()`` dicts or ``EvasionRecord`` objects.
+
+    The notebooks pass ``r.to_dict()`` dicts (from :class:`src.attack.greedy.AttackRow`), which
+    carry ``original_snorm`` / ``new_snorm`` rather than pre-computed flags.  Flags are derived
+    here from ``config.FLAG_THRESHOLD`` so the accounting rules (denominator = flagged_before,
+    evaded = flagged_before and not flagged_after) are applied consistently.
+    """
+    rows = []
+    for r in records:
+        if isinstance(r, dict):
+            s_before = float(r["original_snorm"])
+            s_after = float(r["new_snorm"])
+            flagged_before = bool(s_before > config.FLAG_THRESHOLD)
+            flagged_after = bool(s_after > config.FLAG_THRESHOLD)
+            rows.append({
+                "node": r["node"], "identity": r["identity"], "strategy": r["strategy"],
+                "budget": r["budget"], "score_before": s_before, "score_after": s_after,
+                "threshold": float(config.FLAG_THRESHOLD),
+                "flagged_before": flagged_before, "flagged_after": flagged_after,
+                "eligible": flagged_before, "evaded": flagged_before and not flagged_after,
+                "injected_objects": r.get("injected_objects", 0),
+            })
+        else:
+            rows.append({
+                "node": r.node, "identity": r.identity, "strategy": r.strategy, "budget": r.budget,
+                "flagged_before": r.flagged_before, "flagged_after": r.flagged_after,
+                "eligible": r.flagged_before, "evaded": r.evaded,
+                "injected_objects": r.injected_objects,
+            })
+    return pd.DataFrame(rows)
 
 
 DEFAULT_BUDGETS = config.ATTACK_FIXED_BUDGETS
