@@ -54,7 +54,15 @@ def save_scores(seed: int, scores, labels, identities, uuids=None, split="test",
     return path
 
 
-def load_scores(path) -> pd.DataFrame:
+def load_scores(path) -> pd.DataFrame | None:
+    """Load a per-seed score dump; return ``None`` if the file does not exist.
+
+    Stages 04/07 only save scores for the primary seed; the multiseed notebook iterates
+    over all seeds and filters out ``None`` entries, so a missing seed file must not raise.
+    """
+    path = Path(path)
+    if not path.exists():
+        return None
     return pd.read_csv(path)
 
 
