@@ -178,6 +178,57 @@ def calibrate(model: EllipsoidModel, embeddings, identities,
         "flagged": pvalues <= alpha,
         "thresholds": thresholds,
         "used_pooled": scored["used_pooled"],
+        "_identities": np.asarray(identities, dtype=object),
+    }
+
+
+def score_calibrated(model: EllipsoidModel, embeddings, identities, calibration: dict,
+                     alpha: float = config.ALPHA) -> dict:
+    """Score NEW rows with a calibrated model, computing out-of-sample conformal p-values.
+
+    ``calibration`` is the dict returned by :func:`calibrate` on the reference cohort.  The
+    test-cohort p-values are computed against the calibration scores (grouped by identity,
+    pooled when a group is too small) — this is the standard split-conformal prediction
+    step.  Returns the same v2 score-set keys as :func:`calibrate`, sized for the new rows.
+    """
+    scored = score_ellipsoids(embeddings, identities, model)
+    distance = scored["distance"]
+    ids = np.asarray(identities, dtype=object)
+    limits = calibration["thresholds"].array_for(ids)
+
+    cal_distance = np.asarray(calibration["scores"], dtype=np.float64)
+    cal_ids = np.asarray(calibration["_identities"], dtype=object)
+    cal_pooled = np.asarray(calibration.get("used_pooled", np.zeros(len(cal_ids), dtype=bool)))
+
+    rng = np.random.default_rng(config.ATTACK_RNG_SEED)
+    smoothed = config.SMOOTHED_CONFORMAL
+    pvalues = np.ones(len(distance), dtype=np.float64)
+    for identity in np.unique(ids):
+        mask = ids == identity
+        # calibration group for this identity (or pooled if the group was pooled at fit time)
+        cal_mask = (cal_ids == identity) & ~cal_pooled
+        cal_group = cal_distance[cal_mask]
+        if cal_group.size < config.MIN_CAL_SAMPLES:
+            cal_group = cal_distance  # pooled calibration scores
+        for row_idx in np.flatnonzero(mask):
+            s = float(distance[row_idx])
+            if smoothed:
+                u = float(rng.uniform(0.0, 1.0))
+                pvalues[row_idx] = conformal.smoothed_pvalue(cal_group, s, u)
+            else:
+                pvalues[row_idx] = conformal.conformal_pvalue(cal_group, s)
+
+    ratio = distance / np.maximum(limits, config.RADIUS_FLOOR)
+    return {
+        "mahal_raw": distance,
+        "scores": distance,
+        "ratio_score": ratio,
+        "p_value": pvalues,
+        "score": 1.0 - pvalues,
+        "threshold": limits,
+        "flagged": pvalues <= alpha,
+        "thresholds": calibration["thresholds"],
+        "used_pooled": scored["used_pooled"],
     }
 
 
