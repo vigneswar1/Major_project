@@ -98,6 +98,7 @@ def test_no_rglob_find_one_resolution():
         for path in SRC_ROOT.rglob("*.py")
         if "rglob" in path.read_text(encoding="utf-8") and path.name != "io_utils.py"
         and path.name != "probe.py" and path.name != "build_graph.py"
+        and path.name != "manifest.py"  # manifest.py legitimately hashes artifact files via rglob
     ]
     assert not offenders, f"ad-hoc rglob artefact lookup in {offenders}; use io_utils.resolve_artifact"
 
