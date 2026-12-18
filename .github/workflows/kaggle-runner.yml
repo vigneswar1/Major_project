@@ -33,11 +33,11 @@ jobs:
       - name: Configure Kaggle auth
         run: |
           mkdir -p ~/.kaggle
-          # Kaggle API token comes from the KAGGLE_API_TOKEN GitHub secret only.
+          # Kaggle API token comes from the KAGGLE_API_TOKEN repo variable.
           # Never store a token in the workflow file or repository.
-          TOKEN="${{ secrets.KAGLE_API_TOKEN }}"
+          TOKEN="${{ vars.KAGLE_API_TOKEN }}"
           if [ -z "$TOKEN" ]; then
-            echo "::error::KAGLE_API_TOKEN GitHub secret is not set"
+            echo "::error::KAGLE_API_TOKEN repo variable is not set"
             exit 1
           fi
           printf '%s' "$TOKEN" > ~/.kaggle/access_token
