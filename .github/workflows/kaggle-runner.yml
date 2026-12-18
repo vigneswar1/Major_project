@@ -124,6 +124,39 @@ jobs:
           EOF
           ls -la "$KERNELS"
 
+      - name: Stop any running kernels to free GPU sessions
+        run: |
+          set +e
+          # Cancelled or stuck runs can leave kernels running on Kaggle, which
+          # occupy the 2-session GPU batch limit and block new kernel pushes.
+          # List all kernels, find any that are RUNNING or QUEUED, and stop them.
+          # kaggle kernels list output: first column is the kernel slug.
+          LIST=$(kaggle kernels list 2>/dev/null || true)
+          if [ -z "$LIST" ]; then
+            echo "No kernels found"
+          else
+            echo "$LIST"
+            while IFS= read -r line; do
+              # Skip header and blank lines
+              case "$line" in
+                REF*) continue ;;
+                *) ;;
+              esac
+              [ -z "$line" ] && continue
+              # First whitespace-delimited field is the kernel slug
+              slug=$(echo "$line" | awk '{print $1}')
+              echo "Checking kernel: $slug"
+              STATUS=$(kaggle kernels status "$slug" 2>/dev/null || echo "")
+              if echo "$STATUS" | grep -qi "running\|queued"; then
+                echo "Stopping $slug ($STATUS)"
+                kaggle kernels stop "$slug" 2>&1 || true
+                sleep 10
+              else
+                echo "$slug is not running: $STATUS"
+              fi
+            done <<< "$LIST"
+          fi
+
       - name: Push kernel
         id: push
         run: |
