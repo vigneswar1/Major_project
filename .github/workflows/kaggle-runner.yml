@@ -2,9 +2,10 @@ name: Kaggle Runner
 
 # Bare workflow_dispatch (NO inputs) - proven to dispatch on this repo.
 # Inputs-block workflows are stuck in GitHub's dispatch cache (HTTP 422),
-# so the Kaggle token and TTL come from repo variables (KAGLE_API_TOKEN,
-# TTL_MINUTES) rather than dispatch inputs. No credentials are stored in
-# the workflow file or repository.
+# so the Kaggle token and TTL come from GitHub secrets (KAGLE_API_TOKEN)
+# and repo variables (TTL_MINUTES) rather than dispatch inputs. The API
+# credential is stored as a GitHub secret, never in the workflow file or
+# repository.
 on:
   workflow_dispatch:
 
@@ -32,11 +33,11 @@ jobs:
       - name: Configure Kaggle auth
         run: |
           mkdir -p ~/.kaggle
-          # Kaggle API token comes from the KAGGLE_API_TOKEN repo variable only.
+          # Kaggle API token comes from the KAGGLE_API_TOKEN GitHub secret only.
           # Never store a token in the workflow file or repository.
-          TOKEN="${{ vars.KAGLE_API_TOKEN }}"
+          TOKEN="${{ secrets.KAGLE_API_TOKEN }}"
           if [ -z "$TOKEN" ]; then
-            echo "::error::KAGLE_API_TOKEN repo variable is not set"
+            echo "::error::KAGLE_API_TOKEN GitHub secret is not set"
             exit 1
           fi
           printf '%s' "$TOKEN" > ~/.kaggle/access_token
