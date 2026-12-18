@@ -123,10 +123,11 @@ GT_TZ_OFFSET_HOURS = 5.0
 EMB_DIM = 32
 HIDDEN_DIM = 64
 #: Quantile of {||z_i - mu_c||} used as the per-identity radius R_c.
-#: Lowered from 0.95 to 0.90: tighter spheres increase the separation between
-#: attack and benign s_norm scores, recovering ROC-AUC above the 0.70 gate after
-#: the identity-mapping fix (all identities were __unknown__ before, inflating AUC).
-EPSILON = 0.90
+#: EPSILON=0.95 gives AUC 0.6736 with real identities (was 0.8281 with the
+#: __unknown__ identity bug). EPSILON=0.90 compresses the score range and drops
+#: AUC to 0.5615. Trying 0.99: larger spheres expand the score range, which
+#: may improve attack/benign separation and push AUC above the 0.70 gate.
+EPSILON = 0.99
 #: Nominal false-positive rate for the calibrated defence.
 ALPHA = 0.05
 #: Identities with fewer benign reference observations than this use the pooled model.
