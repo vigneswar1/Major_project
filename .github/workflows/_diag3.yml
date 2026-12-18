@@ -1,0 +1,73 @@
+name: Kaggle Read-Path Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+
+      - name: Configure auth
+        run: |
+          mkdir -p ~/.kaggle
+          TOKEN="${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}"
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+
+      - name: Test public-kernel read path + dataset create
+        run: |
+          set +e
+          OUT=/tmp/diag3
+          mkdir -p "$OUT"
+          {
+            echo "=== push PUBLIC kernel (title slug matches id) ==="
+            mkdir -p /tmp/tk
+            printf '%s' '{"id":"test-read-path","title":"Test Read Path","code_file":"x.ipynb","language":"python","kernel_type":"notebook","is_private":false,"enable_gpu":false}' > /tmp/tk/kernel-metadata.json
+            printf '%s' '{"cells":[{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":["print(\"hello from test kernel\")"]}],"metadata":{},"nbformat":4,"nbformat_minor":5}' > /tmp/tk/x.ipynb
+            kaggle kernels push -p /tmp/tk 2>&1 | tail -6
+            echo "push done"
+            echo ""
+            echo "=== status public kernel ==="
+            kaggle kernels status vasavigneswar/test-read-path 2>&1 | head -3
+            echo ""
+            echo "=== logs public kernel (wait a few sec) ==="
+            sleep 8
+            kaggle kernels logs vasavigneswar/test-read-path 2>&1 | head -8
+            echo ""
+            echo "=== output public kernel ==="
+            kaggle kernels output vasavigneswar/test-read-path -p /tmp/tk_out 2>&1 | head -5
+            echo "output files:"; find /tmp/tk_out -type f 2>/dev/null | head
+            echo ""
+            echo "=== datasets create test ==="
+            mkdir -p /tmp/ds && printf 'hello' > /tmp/ds/readme.csv
+            kaggle datasets create vasavigneswar/hiws-diag-ds -p /tmp/ds 2>&1 | tail -6
+            echo "datasets create rc=$?"
+            echo ""
+            echo "=== datasets list grep hiws ==="
+            kaggle datasets list 2>&1 | grep -i 'hiws\|vasavigneswar' || echo "(none)"
+          } > "$OUT/DIAG3.txt" 2>&1
+          cat "$OUT/DIAG3.txt"
+
+      - name: Publish diag3
+        if: always()
+        run: |
+          set -euo pipefail
+          cp /tmp/diag3/DIAG3.txt ./DIAG3.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B kaggle-results
+          git add -A
+          git commit -q -m "kaggle-results: read-path diagnostic @ $(date -u +%Y-%m-%dT%H:%M:%SZ)" || true
+          git push -f origin kaggle-results
+          echo "diag3 published"
