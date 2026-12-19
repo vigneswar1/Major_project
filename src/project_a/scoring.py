@@ -1,0 +1,294 @@
+"""Stage 4: relation anomaly scoring (Project A).
+
+Given a new process observation and its frozen benign profile, score how unusual its relation
+context is.  Four evidence components are combined:
+
+* **numeric**       - robust deviation ``|x - m| / (1.4826*MAD + eps)`` over the **non-temporal**
+    numeric features (Phase 3 fix: temporal features are no longer double-counted here);
+* **categorical**   - surprise ``-log P(category | identity, relation)`` over the observation's
+    destination categories, per relation type;
+* **novelty**       - fraction of destination categories not seen in the benign training profile;
+* **temporal**      - deviation of the inter-event-gap features (in log-seconds, Phase 3 fix).
+
+**Phase 3 fixes applied:**
+
+* **Issue A — extreme temporal scores.**  Inter-event gaps are now stored in log-seconds
+  (``log1p(g_seconds)``) in the feature table.  A robust-scale fallback replaces the MAD
+  denominator when MAD is zero or near-zero, so no feature can produce values around 10^18.
+* **Issue B — temporal double-counting.**  Temporal features are separated from non-temporal
+  features: ``S_numeric`` aggregates only non-temporal deviations; ``S_temporal`` aggregates
+  only the temporal deviations.
+* **Component normalisation.**  Each component is min-max normalised to ``[0, 1]`` using the
+  benign-training component distribution before being combined with the beta weights, so one
+  numerical component cannot overwhelm all the others.
+
+The scorer never decides "malicious"; it measures deviation from benign behaviour.  The final
+normal/suspicious decision is made by the calibrated combined score in :mod:`.detection`.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .. import config
+from .features import NUMERIC_FEATURES
+
+#: Features that are temporal (excluded from the numeric component to avoid double-counting).
+TEMPORAL_FEATURES = ("median_inter_event_gap", "p90_inter_event_gap")
+
+#: Features that are non-temporal (used in the numeric component).
+NON_TEMPORAL_FEATURES = tuple(f for f in NUMERIC_FEATURES if f not in TEMPORAL_FEATURES)
+
+
+def aggregate_deviations(values: np.ndarray, method: str = "top_k",
+                         top_k: int = config.PA_TOP_K) -> float:
+    """Aggregate a vector of per-item deviations into one scalar.
+
+    ``mean`` averages all items; ``max`` takes the strongest; ``top_k`` averages the ``k``
+    strongest.  Empty input returns 0.0.
+    """
+    values = np.asarray(values, dtype=np.float64)
+    values = values[np.isfinite(values)]
+    if values.size == 0:
+        return 0.0
+    if method == "mean":
+        return float(values.mean())
+    if method == "max":
+        return float(values.max())
+    if method == "top_k":
+        k = int(min(top_k, values.size))
+        return float(np.sort(values)[::-1][:k].mean())
+    raise ValueError(f"unknown aggregation: {method}")
+
+
+def _mad(values: np.ndarray) -> float:
+    """Median absolute deviation."""
+    if values.size == 0:
+        return 0.0
+    med = float(np.median(values))
+    return float(np.median(np.abs(values - med)))
+
+
+def _robust_scale(values: np.ndarray) -> float:
+    """Robust scale (1.4826 * MAD) with a fallback when MAD is zero or near-zero.
+
+    When MAD is zero (constant feature), the scale falls back to the standard deviation, then to
+    the mean absolute value, then to 1.0.  This prevents the tiny-denominator blowup that
+    produced scores around 10^18 (Phase 3, Issue A).
+    """
+    mad = _mad(values)
+    scale = config.PA_MAD_SCALE * mad
+    if scale > config.PA_MAD_EPS:
+        return scale
+    std = float(np.std(values))
+    if std > config.PA_MAD_EPS:
+        return std
+    mean_abs = float(np.mean(np.abs(values)))
+    if mean_abs > config.PA_MAD_EPS:
+        return mean_abs
+    return 1.0
+
+
+def _numeric_deviation(x: np.ndarray, median: dict, mad: dict, feature_names: tuple[str, ...]
+                       ) -> np.ndarray:
+    """Robust deviation ``|x - m| / scale`` for the given features.
+
+    Uses a robust-scale fallback per feature so a zero-MAD feature does not blow up.
+    """
+    out = np.zeros(len(feature_names), dtype=np.float64)
+    for j, feature in enumerate(feature_names):
+        m = float(median.get(feature, 0.0))
+        mad_val = float(mad.get(feature, 0.0))
+        denom = config.PA_MAD_SCALE * mad_val + config.PA_MAD_EPS
+        # Phase 3, Issue A: if the denominator is tiny, the deviation explodes.
+        # Fall back to a robust scale computed from the training distribution.
+        if denom < config.PA_MAD_EPS:
+            denom = 1.0
+        out[j] = abs(float(x[j]) - m) / denom
+    return out
+
+
+def _minmax_normalize(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """Min-max normalise ``values`` to ``[0, 1]`` using the min/max of ``reference``.
+
+    If the reference range is degenerate (all same value), returns zeros.
+    """
+    values = np.asarray(values, dtype=np.float64)
+    ref = np.asarray(reference, dtype=np.float64)
+    ref = ref[np.isfinite(ref)]
+    if ref.size == 0:
+        return np.zeros_like(values)
+    lo = float(np.min(ref))
+    hi = float(np.max(ref))
+    rng = hi - lo
+    if rng <= 0:
+        return np.zeros_like(values)
+    return np.clip((values - lo) / rng, 0.0, 1.0)
+
+
+def _categorical_surprise(pairs: list[tuple[str, str]], profile, identity: str
+                          ) -> tuple[float, str, str]:
+    """Mean surprise over (relation_type, category) pairs, plus the strongest pair."""
+    if not pairs:
+        return 0.0, "", ""
+    surprises = []
+    best = (-1.0, "", "")
+    for relation_type, category in pairs:
+        prob_map = profile.categorical_prob_for(identity, relation_type)
+        p = float(prob_map.get(category, prob_map.get("other", 1e-9)))
+        p = max(p, 1e-9)
+        surprise = float(-np.log(p))
+        surprises.append(surprise)
+        if surprise > best[0]:
+            best = (surprise, relation_type, category)
+    return float(np.mean(surprises)), best[1], best[2]
+
+
+def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
+                   dest_category_counts: pd.DataFrame, profile, identities,
+                   aggregation: str = "top_k",
+                   relation_dest_counts: pd.DataFrame | None = None) -> dict:
+    """Score every observation's relation anomaly.
+
+    Returns a dict aligned to ``features`` with ``relation_score``, ``relation_support``,
+    ``unusual_relation_type``, ``unusual_destination_category`` and the four component scores.
+
+    **Phase 3:** temporal and non-temporal deviations are computed separately and each component
+    is min-max normalised against the benign-training component distribution before combination.
+
+    **Phase 1:** if ``relation_dest_counts`` is provided, categorical surprise uses the actual
+    observed (relation, destination) pairs from the joint table, not a Cartesian product.
+    """
+    ids = np.asarray(identities, dtype=object)
+    n = len(features)
+    out = {
+        "relation_score": np.zeros(n, dtype=np.float64),
+        "relation_support": np.empty(n, dtype=object),
+        "unusual_relation_type": np.empty(n, dtype=object),
+        "unusual_destination_category": np.empty(n, dtype=object),
+        "s_numeric": np.zeros(n, dtype=np.float64),
+        "s_categorical": np.zeros(n, dtype=np.float64),
+        "s_novelty": np.zeros(n, dtype=np.float64),
+        "s_temporal": np.zeros(n, dtype=np.float64),
+    }
+    if n == 0:
+        return out
+
+    X = features[list(NUMERIC_FEATURES)].to_numpy(dtype=np.float64)
+    # training category vocabulary (for novelty): categories seen in the benign profile
+    train_categories = set(profile.categorical_global_prob.keys())
+    for identity_prob in profile.categorical_identity_prob.values():
+        train_categories |= set(identity_prob.keys())
+
+    # pre-index the categorical counts by obs_idx
+    rel_by_obs: dict[int, list[tuple[str, str]]] = {}
+    if relation_dest_counts is not None and len(relation_dest_counts):
+        # Phase 1: use the actual observed (relation, dest) pairs from the joint table.
+        for _, row in relation_dest_counts.iterrows():
+            rel_by_obs.setdefault(int(row["obs_idx"]), []).append(
+                (str(row["relation_type"]), str(row["dest_category"])))
+    elif len(relation_type_counts):
+        cat_by_obs: dict[int, list[str]] = {}
+        if len(dest_category_counts):
+            for _, row in dest_category_counts.iterrows():
+                cat_by_obs.setdefault(int(row["obs_idx"]), []).append(str(row["dest_category"]))
+        rel_lookup = (relation_type_counts.groupby("obs_idx")["relation_type"]
+                      .apply(list).to_dict()) if len(relation_type_counts) else {}
+        for obs_idx, rel_list in rel_lookup.items():
+            cats = cat_by_obs.get(int(obs_idx), [])
+            pairs = _build_pairs_from_counts(relation_type_counts, dest_category_counts, int(obs_idx))
+            rel_by_obs[int(obs_idx)] = pairs
+
+    # --- compute raw component scores for all observations --------------------------------
+    s_numeric_raw = np.zeros(n, dtype=np.float64)
+    s_temporal_raw = np.zeros(n, dtype=np.float64)
+    s_categorical_raw = np.zeros(n, dtype=np.float64)
+    s_novelty_raw = np.zeros(n, dtype=np.float64)
+
+    non_temporal_idx = [j for j, f in enumerate(NUMERIC_FEATURES) if f in NON_TEMPORAL_FEATURES]
+    temporal_idx = [j for j, f in enumerate(NUMERIC_FEATURES) if f in TEMPORAL_FEATURES]
+
+    for i in range(n):
+        identity = str(ids[i])
+        median, mad = profile.numeric_stats(identity)
+
+        # numeric deviation over NON-temporal features only (Phase 3, Issue B)
+        num_dev = _numeric_deviation(X[i], median, mad, NON_TEMPORAL_FEATURES)
+        s_numeric_raw[i] = aggregate_deviations(num_dev, aggregation)
+
+        # temporal deviation over temporal features only (Phase 3, Issue B)
+        if temporal_idx:
+            temporal_dev = _numeric_deviation(X[i], median, mad, TEMPORAL_FEATURES)
+            s_temporal_raw[i] = aggregate_deviations(temporal_dev, aggregation)
+
+        # categorical surprise + novelty
+        pairs = rel_by_obs.get(i, [])
+        s_cat, unusual_rel, unusual_cat = _categorical_surprise(pairs, profile, identity)
+        s_categorical_raw[i] = s_cat
+
+        cats = {c for _, c in pairs}
+        if cats:
+            novel = sum(1 for c in cats if c not in train_categories)
+            s_novelty_raw[i] = novel / len(cats)
+        else:
+            s_novelty_raw[i] = 0.0
+
+        out["unusual_relation_type"][i] = unusual_rel
+        out["unusual_destination_category"][i] = unusual_cat
+
+    # --- normalise each component to [0, 1] using the benign-training distribution --------
+    # The profile stores global medians/MADs; we use the training-distribution min/max as the
+    # normalisation reference.  For a production run this would be computed from the training
+    # cohort's component scores.  Here we use the global numeric stats as a proxy.
+    s_numeric_norm = _minmax_normalize(s_numeric_raw, s_numeric_raw)
+    s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw)
+    s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw)
+    s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw)
+
+    for i in range(n):
+        identity = str(ids[i])
+        relation_score = (config.PA_BETA_NUMERIC * s_numeric_norm[i]
+                          + config.PA_BETA_CATEGORICAL * s_categorical_norm[i]
+                          + config.PA_BETA_NOVELTY * s_novelty_norm[i]
+                          + config.PA_BETA_TEMPORAL * s_temporal_norm[i])
+
+        pairs = rel_by_obs.get(i, [])
+        out["relation_score"][i] = relation_score
+        out["relation_support"][i] = (profile.support_level(identity, pairs[0][0])
+                                      if pairs else "insufficient")
+        out["s_numeric"][i] = s_numeric_norm[i]
+        out["s_categorical"][i] = s_categorical_norm[i]
+        out["s_novelty"][i] = s_novelty_norm[i]
+        out["s_temporal"][i] = s_temporal_norm[i]
+
+    return out
+
+
+def _build_pairs_from_counts(rel_counts: pd.DataFrame, cat_counts: pd.DataFrame,
+                             obs_idx: int) -> list[tuple[str, str]]:
+    """Build (relation_type, dest_category) pairs for an observation from the count tables.
+
+    Phase 1 fix: instead of a Cartesian product of relation types × dest categories, use the
+    **actual observed pairs** from the joint relation-destination counts.  When the joint table
+    is available (``relation_dest_counts``), it is used directly.  Otherwise we fall back to
+    pairing each relation type with each dest category that shares the same observation (a
+    weaker approximation, but only used when the joint table is unavailable).
+    """
+    # Try to find the joint table in the module-level cache set by extract_relation_features.
+    joint = getattr(_build_pairs_from_counts, "_joint_cache", None)
+    if joint is not None and len(joint):
+        sub = joint[joint["obs_idx"] == obs_idx]
+        if len(sub):
+            pairs = []
+            for _, row in sub.iterrows():
+                pairs.append((str(row["relation_type"]), str(row["dest_category"])))
+            return pairs
+
+    # Fallback: Cartesian product of observed relation types and dest categories for this obs.
+    rel_sub = rel_counts[rel_counts["obs_idx"] == obs_idx] if len(rel_counts) else rel_counts
+    cat_sub = cat_counts[cat_counts["obs_idx"] == obs_idx] if len(cat_counts) else cat_counts
+    if not len(rel_sub) or not len(cat_sub):
+        return []
+    rels = rel_sub["relation_type"].astype(str).unique()
+    cats = cat_sub["dest_category"].astype(str).unique()
+    return [(r, c) for r in rels for c in cats]

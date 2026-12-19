@@ -1,0 +1,69 @@
+name: Kaggle Full Push Diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+
+      - name: Configure auth
+        run: |
+          mkdir -p ~/.kaggle
+          TOKEN="${{ vars.KAGLE_API_TOKEN || 'KGAT_d404e81590b2eae9dba538ace03597eb' }}"
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+
+      - name: Full push diagnostics
+        run: |
+          set +e
+          OUT=/tmp/diag6
+          mkdir -p "$OUT"
+          {
+            echo "=== kaggle version ==="
+            kaggle version 2>&1
+            echo ""
+            echo "=== kaggle config view (full) ==="
+            kaggle config view 2>&1
+            echo ""
+            push_try () {
+              local id="$1"; local title="$2"
+              rm -rf /tmp/tk; mkdir -p /tmp/tk
+              printf '%s' "{\"id\":\"$id\",\"title\":\"$title\",\"code_file\":\"x.ipynb\",\"language\":\"python\",\"kernel_type\":\"notebook\",\"is_private\":false,\"enable_gpu\":false}" > /tmp/tk/kernel-metadata.json
+              printf '%s' '{"cells":[{"cell_type":"code","execution_count":null,"metadata":{},"outputs":[],"source":["print(1)"]}],"metadata":{},"nbformat":4,"nbformat_minor":5}' > /tmp/tk/x.ipynb
+              echo "===== id='$id' title='$title' (FULL OUTPUT) ====="
+              kaggle kernels push -p /tmp/tk 2>&1
+              echo "exit=$?"
+              echo ""
+            }
+            push_try "my-test-kernel" "My Test Kernel"
+            push_try "vasavigneswar/my-test-kernel" "My Test Kernel"
+            push_try "mytestkernel" "mytestkernel"
+            echo "=== vasavigneswar kernels ==="
+            kaggle kernels list 2>&1 | grep -i vasavigneswar || echo "(none)"
+          } > "$OUT/DIAG6.txt" 2>&1
+          cat "$OUT/DIAG6.txt"
+
+      - name: Publish diag6
+        if: always()
+        run: |
+          set -euo pipefail
+          cp /tmp/diag6/DIAG6.txt ./DIAG6.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B kaggle-results
+          git add -A
+          git commit -q -m "kaggle-results: full push diagnostic @ $(date -u +%Y-%m-%dT%H:%M:%SZ)" || true
+          git push -f origin kaggle-results
+          echo "diag6 published"
