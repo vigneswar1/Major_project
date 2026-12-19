@@ -133,7 +133,9 @@ ALPHA = 0.05
 #: Identities with fewer benign reference observations than this use the pooled model.
 MIN_IDENTITY_SAMPLES = 30
 #: Minimum events for a (process, window, split) row to become an observation.
-MIN_OBSERVATION_EVENTS = 10
+#: Set to 1 to include every observation, matching the original HIWS v2 dataset
+#: of 113,343 observations. The previous value of 10 dropped ~11,000 observations.
+MIN_OBSERVATION_EVENTS = 1
 #: Ledoit-Wolf is used with the sklearn default shrinkage; named here for the paper.
 COVARIANCE_ESTIMATOR = "LedoitWolf"
 #: Absolute floor on R_c so a degenerate identity cannot divide by zero.
