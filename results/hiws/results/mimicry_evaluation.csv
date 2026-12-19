@@ -1,0 +1,2 @@
+detector,n_attacked_obs,n_flagged,evasion_rate,note
+project_a_frozen,14,2,0.8571428571428571,frozen-score estimate; full modified-graph re-scoring pending

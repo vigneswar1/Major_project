@@ -1,0 +1,305 @@
+{
+  "alpha": 0.05,
+  "artifacts": {
+    "artifacts": {
+      "baseline_config.json": "bec6d84bd656ec39f69b93a25df4ad5495964cf73bb86337f1f90034629d36ed",
+      "baseline_predictions.parquet": "743b21df4724fd76fb7b188921287bd3fb99dbda4072a3fc368607f8a43ae3cd",
+      "calibration_summary.csv": "33a93b807e1b7e1ceb114b9e85848682f5f501cfc586430ead6c1874a8ca3400",
+      "calibration_support.csv": "a69b30b7d8fdc839aa3172a9de595a98a0fea2cc2fa289b7bbab2c6381edf59e",
+      "category_probabilities.json": "08f080c0bf7f6bf0bb81d24465979dd87c694b1a0ad2f448010d845ac85fa98d",
+      "combined_scores.parquet": "eecf69a433b85f2bf515182862fe27a56239d2866963762e7c9e1a81d1bad1a7",
+      "conformal_profiles.json": "1cbebc4189964a18a7f3f86cfd74a3240e59b07d97e7a13bfb37f0bb04d8c7a6",
+      "decision_config.json": "a99154b9cb9aed2fa8399ad12dc1713fbb7599f3b5ed09c09668367d37532445",
+      "dest_category_counts.parquet": "a7217f6b3a304eac8187c1aeac23d983055e0829ac99fde39800db8dcd5e61ac",
+      "ecdf_references.json": "551414fa07d74896b42467f6140012dee2c93d8f51004da4edb60e3d4cfb50db",
+      "embeddings.parquet": "747b3bc26f6ca7f2a764b2bc1d994b292874074214983fe526c50b868011b6ca",
+      "embeddings_scored.parquet": "09d6ffde0d95b8137c935e7cd1d27edc13ca50e3cd6a221d0dc9063a64e056af",
+      "embeddings_scored_seed123.parquet": "3bef1c4ab7841b78d7e7913401f1e088356b11c64dc054771440621b42c59c10",
+      "embeddings_scored_seed42.parquet": "09d6ffde0d95b8137c935e7cd1d27edc13ca50e3cd6a221d0dc9063a64e056af",
+      "embeddings_scored_seed7.parquet": "7a2b783b5898e39cf67ce6dd65c0823bc4e984e1f31d095964dd0ce931bee3d6",
+      "embeddings_seed123.parquet": "20f00881d10f92be4703e1b2190f78f9228cdd512f3e6ada3ef34fd1007b175b",
+      "embeddings_seed42.parquet": "747b3bc26f6ca7f2a764b2bc1d994b292874074214983fe526c50b868011b6ca",
+      "embeddings_seed7.parquet": "6722a4e0065b05e92268e539a08f46c9b619cfc696aa8e966037ea7b055816b1",
+      "fusion_config.json": "02e4efa1471a1492664e870c7432312733bbfe50f136461e4c26f7d795327fc0",
+      "manifest.json": "ef3443705d1dd05b3c535265e889f3dafc95b60cf17efa7aaf8156dbfff961ae",
+      "metadata/stage1_probe.json": "6d88a5b54c0ed75f56a2564d01207e60790d73187c3d5002ee71af97da534c40",
+      "metadata/stage2_dictionaries.json": "33db5bed4bc2438a3cec8cc7f8901c0cc90bbfde3be8cc0b1145a929f9aadf5a",
+      "observations.parquet": "b77a6f588e76e7b6ec09ba11ef401e493999766536557cd4d874295ac718e858",
+      "processed/edges.parquet": "too_large_to_hash",
+      "processed/nodes.parquet": "f86820ae546570226033b94ddde554f37637e48d6c36162bfebe00fa0a4e7634",
+      "raw/cadets_labels.csv": "a417a70642669a2e7c1d6abb5f5c61e16c16f8261f46137336ac669b670f3687",
+      "relation_config.json": "c631ffc47192328ab1f0f0ed86aa8a9df18a699d73325b069e92eb3f61235eeb",
+      "relation_dest_counts.parquet": "bacb58673b7dcf8c9836a547c088845226a9439f3c560614b6e273dc07b4e1da",
+      "relation_features.parquet": "5e2039aaf74372afc07f568aef1eda19bcd90978e0f7f958c7b6b4eaa9790050",
+      "relation_profiles.json": "2bd553edc85edffb0082efff52b47a7f86070737d409080ce33a41c615736c52",
+      "relation_scores.parquet": "9f0e66a20443843fbe72abc1d6a23daa917e9da9f1a51b2270262881fc8451ae",
+      "relation_support.csv": "1f7194b6a1be3b8436c3b8c24205d17632304cda986f0768e3d21bd3ba04782f",
+      "relation_type_counts.parquet": "b21834f8f5ad9bb8627603c295b49340d73cbd271db9f9a082442f7226809245",
+      "results/ablation.csv": "031a8e7d55de6c52ac8ed11ec08a7ac4567b988cf791523998fa8ee3231b5c59",
+      "results/attack_defended_hiws.csv": "df45ba787828463486532f5b459eb65be1ef303faddd8bd31be0ba183ad40712",
+      "results/attack_hiws.csv": "a94840b2e51278b33285f520ec0142dfbc76feccb0c0016cf0793a997b918680",
+      "results/baseline_audit.csv": "4f5063072a7972c181a1227f3abfc5c6323e2e5eff77b82620bf96f0243928f5",
+      "results/baseline_hiws.csv": "1471a9c7644a09da1e96faa4be602e6996a54da635e32b89a7730de750f65fec",
+      "results/cross_seed_agreement.csv": "3df96358221071cd0036859a59e35d9d222a24aa4f97301ca54edc3a74e19264",
+      "results/mimicry_evaluation.csv": "ac292ce91a97db38a47115e51037f5bf50f6ae25a84c52a8ee034a37602221a1",
+      "results/multiseed_aggregate.csv": "794d5bfe3c9164946e1066bd0fd0c2fd8234e5497de1058582fe159f8c2170b7",
+      "results/per_identity_audit.csv": "a65a59330699369c48349b341a05cb4f8cfa16eaeac566f07b6a7838e66535aa",
+      "results/project_a_evaluation.csv": "8d6c9bd0fecb7a292fd04191bb183e89c568556c6d195267689ed0b7e2d5438e",
+      "results/project_a_per_identity.csv": "a343f1901f6d70fea454379c97107940127ab122a9966f2955f7403bee13f442",
+      "results/project_a_predictions.csv": "7d9327a2b06a8d861c3e6799c4dae139638251cb2c4c9c2db8cd115c81bfd031",
+      "results/relation_aggregation_ablation.csv": "804dc99632512e60c98294688b59e15110a612ff765cddb7d67f74546732297a",
+      "results/scores_ball_avg_seed42_test.csv": "33469d8e6d80757d0dbb3bfbe5c33ad1712233f97a89935bf1ef6b8fc7c1efa3",
+      "results/scores_ball_seed123_test.csv": "11caba5e4fac77f00d424235e5539eca09fda5e7ade34152fdfbcc36c728ca9f",
+      "results/scores_ball_seed42_test.csv": "5a8cac2f29c4eedb896c0356a1135513df0dd61da1e2552314b2556cb26447aa",
+      "results/scores_ball_seed7_test.csv": "a5c9a0fce7942b02fad3d45effe28252731f88f8aac8a8db2205cfe6161e16f0",
+      "results/scores_ellipsoid_seed42_test.csv": "640128050f555d74d1358eb24dd66b2ffa39d9f4c8928f3d670e966e77bffdd3",
+      "results/strict_checklist.csv": "7e8024334fd8145945cb4185cd1403ff710146d3ac73468ac661eb6f41891808",
+      "results/target_identities.csv": "d512b2eab133aab45702e2cd2e76359afdb29b0c8975b3b12d00f93e7cd750cf",
+      "transition_counts.parquet": "49164c526c1c2536b591acf09afcfc96c1ad071796232ec3811f0ef60b592820",
+      "validation_weight_sweep.csv": "d9ec2146cba5bf52659331241dfc7a9c130e1f61935716ad97317cf855220487"
+    },
+    "results": {
+      "REPORT_NUMBERS_SUMMARY.md": "f4cb14ddd4368a880e17a7e573aa858028e5fbdc524550b68a847cfbdeb6510c",
+      "ablation.csv": "031a8e7d55de6c52ac8ed11ec08a7ac4567b988cf791523998fa8ee3231b5c59",
+      "attack_defended_hiws.csv": "df45ba787828463486532f5b459eb65be1ef303faddd8bd31be0ba183ad40712",
+      "attack_hiws.csv": "a94840b2e51278b33285f520ec0142dfbc76feccb0c0016cf0793a997b918680",
+      "baseline_audit.csv": "4f5063072a7972c181a1227f3abfc5c6323e2e5eff77b82620bf96f0243928f5",
+      "baseline_hiws.csv": "1471a9c7644a09da1e96faa4be602e6996a54da635e32b89a7730de750f65fec",
+      "cross_seed_agreement.csv": "3df96358221071cd0036859a59e35d9d222a24aa4f97301ca54edc3a74e19264",
+      "mimicry_evaluation.csv": "ac292ce91a97db38a47115e51037f5bf50f6ae25a84c52a8ee034a37602221a1",
+      "multiseed_aggregate.csv": "794d5bfe3c9164946e1066bd0fd0c2fd8234e5497de1058582fe159f8c2170b7",
+      "per_identity_audit.csv": "a65a59330699369c48349b341a05cb4f8cfa16eaeac566f07b6a7838e66535aa",
+      "project_a_evaluation.csv": "8d6c9bd0fecb7a292fd04191bb183e89c568556c6d195267689ed0b7e2d5438e",
+      "project_a_per_identity.csv": "a343f1901f6d70fea454379c97107940127ab122a9966f2955f7403bee13f442",
+      "project_a_predictions.csv": "7d9327a2b06a8d861c3e6799c4dae139638251cb2c4c9c2db8cd115c81bfd031",
+      "relation_aggregation_ablation.csv": "804dc99632512e60c98294688b59e15110a612ff765cddb7d67f74546732297a",
+      "scores_ball_avg_seed42_test.csv": "33469d8e6d80757d0dbb3bfbe5c33ad1712233f97a89935bf1ef6b8fc7c1efa3",
+      "scores_ball_seed123_test.csv": "11caba5e4fac77f00d424235e5539eca09fda5e7ade34152fdfbcc36c728ca9f",
+      "scores_ball_seed42_test.csv": "5a8cac2f29c4eedb896c0356a1135513df0dd61da1e2552314b2556cb26447aa",
+      "scores_ball_seed7_test.csv": "a5c9a0fce7942b02fad3d45effe28252731f88f8aac8a8db2205cfe6161e16f0",
+      "scores_ellipsoid_seed42_test.csv": "640128050f555d74d1358eb24dd66b2ffa39d9f4c8928f3d670e966e77bffdd3",
+      "strict_checklist.csv": "7e8024334fd8145945cb4185cd1403ff710146d3ac73468ac661eb6f41891808",
+      "target_identities.csv": "d512b2eab133aab45702e2cd2e76359afdb29b0c8975b3b12d00f93e7cd750cf"
+    }
+  },
+  "code": {
+    "src_hashes": {
+      "__init__.py": "d8b0aeef6ae47d43a0356d60562032bc59fbb6020163202c11c468b0b8dc0665",
+      "analysis/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "analysis/vulnerability_map.py": "d85e86914573ff6b75bda421ccfc2dea4bae60847c0deb4287288a47b4245c9f",
+      "attack/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "attack/evaluate_attack.py": "a2519c96872b45574accb5c77be12f6dcfc1a8101c73084962633f9287e915c8",
+      "attack/greedy.py": "fe245a5b67deb9b34dd70d853aeeb00ecf01fff85a2204140ecb8441d0202c57",
+      "attack/pool.py": "78b3c751c7a7f953550e89c347b7096e73d9b1f3dcb59a06a6920d424b0c9dad",
+      "attack/propagation.py": "3e34ce1d0ff6e1f19dcc346239da7c7855fefe9fed8c8e05883e6354dc0c3bee",
+      "attack/targets.py": "5d44fef9f41fca1eec942d2cf2c1fd4aeb90412bf73e0b8d25dffbb5f2da4e06",
+      "config.py": "ab51fbe0f9fe38bd8c6803f9d2ffccb7917bbc8234ed0870da2a1b358c2d7a58",
+      "data/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "data/build_graph.py": "092078aea686ea6c41250edd9775d22e8698f3f852bed7a8ca0e156beb11c097",
+      "data/identity.py": "1bf5d374e65079963f4ea3c97351daef3f49c337dad4d80cd033bcbdc4a08a78",
+      "data/labels.py": "81707f9dcd1b7ff19eb4d81ad96b5dbdf8ac1e78f06b4c2f8c7da5d08f62f8c1",
+      "data/observations.py": "a4388d18d8b0ef8b9b25a6ae12ca1c2a454c1db186276b17bea6577b31bb039a",
+      "data/probe.py": "749a0bf0f99a940091f46ac0f143c70db60e49e38984888cd16db8c45b5a40f4",
+      "data/splits.py": "ae3fffa4247cb66394879a98cb4decad71371546b04efddee90399f20b73ee00",
+      "detector/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "detector/ball.py": "7952f03503ce092b848f34e640a27915fe1427320f2a9faa432cfa9529adc96d",
+      "detector/baseline.py": "81140179a25e857df5ea207059ba317f0179c5617a3c4661744450bbb3d90ad6",
+      "detector/conformal.py": "333794b7c4720619762340b96dd36bcff7d87ace30dbe0a4656b37687ca776d5",
+      "detector/ellipsoid.py": "85594272fab8c7914066d5b1e6cbe312e1228721dfca65973c13f410ce6b81d7",
+      "eval/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "eval/gates.py": "a287acf4fe54fbb7dab828c5a1d6fd7f47387c30073c47b530e7147288aaa295",
+      "eval/manifest.py": "29b08176f6e94c50c63423a5779a844a5c27bec76e41acb184b217c13ddf935d",
+      "eval/metrics.py": "b4cf97322def3e1dfdc5fcede4e2c261d12a4b4609cf10b155eddfcaa0b80196",
+      "eval/multiseed.py": "af1a5fe6533e6089e96484028bf9aabc58822b99d079d42917bf591a2795b1b8",
+      "eval/strict.py": "0bc92d22d313e88f75b1a020458535b847b5e285b42d00293214b91e2ac5542f",
+      "eval/summarize.py": "7bfcc5a199f03546b2e65ac514bfa5c2f0b3f646c7fb4f4ed1dc85ea8c6d0ea3",
+      "figures/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "figures/make_figures.py": "fb0da863726b5f336d8590b684a590d054aab2d34e46bd035044703d353b95c6",
+      "io_utils.py": "e4a5f0dae4aa5d4bb4ad4c79638946309ec97be0a23deb62052b1e38699ed248",
+      "project_a/__init__.py": "6e5e4dd563b5864e0b30c240609fe4c675cb0081a52f39323edd5f95b7fa0919",
+      "project_a/calibration.py": "44e27bd2e8f6639b17b0c02c88fff77a98c290f59620dea3b6a913df246ccb58",
+      "project_a/detection.py": "561627d98c238206ca264f621960c42a95f6cac82148da7f8a28399aa1a3d505",
+      "project_a/evaluation.py": "58eacd17324893a29b6549af83ecde11b6a4935712721b080dc2f228a7a3fa32",
+      "project_a/features.py": "f4164e7110c4cdb505674a91f3df18b189dd53fd6fe24c041b053647c0244071",
+      "project_a/fusion.py": "834c675df4fbdf45b5b04d92b69fb796f9696a4083b45f49662e4034e04155e0",
+      "project_a/profiles.py": "0b862a06c6420389c3f314cdb3df23382b37582aecfbe1a5393317638010e2b4",
+      "project_a/scoring.py": "2b185d7b1d6874bd4b58f21bc913a3dce19eff4899a6d4448cb9589a73138cdc",
+      "repr/__init__.py": "89b40be7544e8e462696f355cdc6282ebdb43c76c04ddc07bf0aa9124e31c892",
+      "repr/embed.py": "d7bbd117680d00ec3b4c79728603e923efdd959e3a51a64bd3e517789cb6ca7c",
+      "repr/gnn.py": "3754e8f52f9dd75d90967fd039d187c18f2a6a5d9ed16c95bc83d5c5bc0c2d2b",
+      "repr/tokens.py": "8f5e43b8d1b923e68348b6db2e319b6c5286ec270b09f52793d4a25abb3c4ea2"
+    }
+  },
+  "config_version": "2.1",
+  "configuration": {
+    "config_dict": {
+      "alpha": 0.05,
+      "attack_beam": 1,
+      "attack_budget_cap": 800,
+      "attack_budget_fracs": [
+        0.05,
+        0.1,
+        0.25,
+        0.5,
+        1.0
+      ],
+      "attack_candidates": 8,
+      "attack_fixed_budgets": [
+        1,
+        2,
+        5,
+        10,
+        20,
+        50
+      ],
+      "attack_max_per_identity": 8,
+      "attack_restarts": 1,
+      "attack_rng_seed": 42,
+      "attack_strategies": [
+        "agnostic",
+        "aware"
+      ],
+      "bootstrap": {
+        "ci": 0.95,
+        "resamples": 1000
+      },
+      "config_version": "2.1",
+      "covariance_estimator": "LedoitWolf",
+      "covariance_floor": 0.01,
+      "emb_dim": 32,
+      "epsilon": 0.995,
+      "flag_threshold": 1.0,
+      "gates": {
+        "gate1_min_auc": 0.7,
+        "gate2_fpr_high": 0.15,
+        "gate2_fpr_low": 0.03,
+        "gate2_max_identity_fpr": 0.5,
+        "gate2_min_identity_test_obs": 30
+      },
+      "gnn": {
+        "batch_edges": 200000,
+        "hidden": 64,
+        "lr": 0.01,
+        "negatives": 5,
+        "steps": 300,
+        "tau": 0.2
+      },
+      "gt_sha256": "a417a70642669a2e7c1d6abb5f5c61e16c16f8261f46137336ac669b670f3687",
+      "gt_tz_offset_hours": 5.0,
+      "gt_url": "https://raw.githubusercontent.com/lorenzo9uerra/theseus/main/ground_truth/reapr-ground-truth/darpa-tc-engagement3/cadets_labels.csv",
+      "hidden_dim": 64,
+      "label_policy": {
+        "benign_reference": "nodes with no ground-truth row, in the train or calibration split, whose last event precedes the start of any attack window",
+        "excluded": "ground-truth label == 'contaminated' (poison-adjacent, neither attack nor clean)",
+        "negatives": "test-window nodes with no attack label and no contaminated label",
+        "positives": "ground-truth label == 'attack'"
+      },
+      "min_cal_samples": 20,
+      "min_identity_samples": 30,
+      "min_observation_events": 10,
+      "primary_seed": 42,
+      "project": "Hiding in Wide Spheres",
+      "project_a": {
+        "aggregations": [
+          "mean",
+          "max",
+          "top_k"
+        ],
+        "calib_alpha": 0.05,
+        "fpr_target": 0.05,
+        "fusion_lambda_default": 0.5,
+        "fusion_lambdas": [
+          0.0,
+          0.2,
+          0.4,
+          0.5,
+          0.6,
+          0.8,
+          1.0
+        ],
+        "mad_scale": 1.4826,
+        "min_global_support": 50,
+        "min_identity_support": 30,
+        "min_relation_support": 10,
+        "relation_types": [
+          "READ",
+          "WRITE",
+          "EXECUTE",
+          "CONNECT",
+          "SEND",
+          "RECV",
+          "FORK",
+          "EXIT",
+          "OTHER"
+        ],
+        "smoothing_alpha": 1.0,
+        "top_k": 3
+      },
+      "seeds": [
+        42,
+        7,
+        123
+      ],
+      "smoothed_conformal": true,
+      "split_window_ns": {
+        "P1": {
+          "cal_end": 1522929600000000000,
+          "end": 1523030872000000000,
+          "start": 1522707031000000000,
+          "train_end": 1522843200000000000
+        },
+        "P2": {
+          "cal_end": 1523534400000000000,
+          "end": 1523655350000000000,
+          "start": 1523479072000000000,
+          "train_end": 1523512800000000000
+        }
+      },
+      "split_windows": {
+        "P1": {
+          "cal_end": "2018-04-05 12:00:00",
+          "end": "2018-04-06 16:07:52",
+          "start": "2018-04-02 22:10:31",
+          "train_end": "2018-04-04 12:00:00"
+        },
+        "P2": {
+          "cal_end": "2018-04-12 12:00:00",
+          "end": "2018-04-13 21:35:50",
+          "start": "2018-04-11 20:37:52",
+          "train_end": "2018-04-12 06:00:00"
+        }
+      },
+      "top_b": [
+        10,
+        100,
+        1000
+      ],
+      "w2v": {
+        "epochs": 5,
+        "min_count": 5,
+        "sample": 0.001,
+        "sg": 1,
+        "vector_size": 32,
+        "window": 5
+      }
+    },
+    "config_hash": "291044c31f3a3b38"
+  },
+  "dataset": {
+    "gt_sha256": "a417a70642669a2e7c1d6abb5f5c61e16c16f8261f46137336ac669b670f3687",
+    "gt_url": "https://raw.githubusercontent.com/lorenzo9uerra/theseus/main/ground_truth/reapr-ground-truth/darpa-tc-engagement3/cadets_labels.csv",
+    "slug": "unknown"
+  },
+  "epsilon": 0.995,
+  "generated_at": "2026-12-19T11:36:24.348849+00:00",
+  "git": {
+    "branch": "unknown",
+    "commit": "unknown"
+  },
+  "project": "Hiding in Wide Spheres",
+  "seeds": [
+    42,
+    7,
+    123
+  ]
+}

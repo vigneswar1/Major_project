@@ -1,0 +1,7 @@
+item,description,status,detail,evidence
+1,Strict labels: a TP requires the node itself to be alerted and labelled,satisfied,"positives are per-node GT attack labels; contaminated excluded from both classes; campaign coverage reported separately, never merged into precision",src/data/labels.py test_cohort()
+2,"Top-B precision and campaign coverage at B in {10, 100, 1000}",partial,"top-B precision uses a label-free tie-break (node id) for B in [10, 100, 1000]",src/eval/metrics.py precision_coverage_at_b_campaigns()
+3,"Replicated members: >= 3 seeds with mean, interval, min/max",satisfied,"seeds used: [7, 42, 123]; headline numbers reported as mean +/- std with min/max",src/eval/multiseed.py
+4,Independent selection: thresholds/checkpoints fixed before test,satisfied,EPSILON/ALPHA/thresholds fixed in config (hash 291044c31f3a3b38); 0 artefact(s) resolved ambiguously,"config_hash=291044c31f3a3b38, manifest.json"
+5,Chronological splits: train < cal < test asserted in code,satisfied,split boundaries are constants and asserted chronological at import time,src/data/splits.py validate_windows()
+6,"Transparent scores: per-node, per-seed scores + labels + config saved",satisfied,"per-node scores, labels and config are written to results/ for every seed",src/eval/multiseed.py save_scores()

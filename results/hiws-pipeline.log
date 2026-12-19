@@ -1,0 +1,795 @@
+[{"stream_name":"stderr","time":7.694959275,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":7.695030369,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":7.695036724,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":7.695042694,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.275961097,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.276014814,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.276021763,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.276026963,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":9.564251965,"data":"downloading repo from GitHub: https://github.com/vigneswar1/Major_project/archive/refs/heads/arena/6a7fb821-major-project.tar.gz\n"}
+,{"stream_name":"stdout","time":9.803505752,"data":"repo root from GitHub: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":9.803529539,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":9.803534729999999,"data":"artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":9.803538894999999,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":9.80354298,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123)\n"}
+,{"stream_name":"stderr","time":9.804660828,"data":"/tmp/ipykernel_23/2284778501.py:50: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":9.804682434,"data":"  tf.extractall(EXTRACT_DIR)\n"}
+,{"stream_name":"stderr","time":9.804707451,"data":"\n"}
+,{"stream_name":"stderr","time":9.807193809,"data":"/tmp/ipykernel_23/2284778501.py:50: DeprecationWarning: Python 3.14 will, by default, filter extracted tar archives and reject files or modify their metadata. Use the filter argument to control this behavior.\n"}
+,{"stream_name":"stderr","time":9.80720915,"data":"  tf.extractall(EXTRACT_DIR)\n"}
+,{"stream_name":"stdout","time":11.748182991,"data":"\n"}
+,{"stream_name":"stdout","time":11.748211032,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":11.748215925,"data":"STAGE  01_probe.ipynb\n"}
+,{"stream_name":"stdout","time":11.748219657,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12.274232408,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.274263644,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.274269199,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.274272808,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.479585667,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.479609845,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.47964147,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.479645412,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12.479648923,"data":"\n"}
+,{"stream_name":"stderr","time":12.479652083,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12.479655442,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12.479658837,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12.479662115,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":13.970661457,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":13.970689446,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":13.97251687,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":13.972538165,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":14.170761532,"data":"5 dataset parts discovered across 2 group(s)\n"}
+,{"stream_name":"stdout","time":14.678480873,"data":"   ta1-cadets-e3-official-2.json 4.00 GiB\n"}
+,{"stream_name":"stdout","time":14.936941821,"data":"   ta1-cadets-e3-official-2.json.1 2.77 GiB\n"}
+,{"stream_name":"stdout","time":15.252919537,"data":"   ta1-cadets-e3-official.json 4.01 GiB\n"}
+,{"stream_name":"stdout","time":15.552102144,"data":"   ta1-cadets-e3-official.json.1 4.01 GiB\n"}
+,{"stream_name":"stdout","time":15.629646874,"data":"   ta1-cadets-e3-official.json.2 3.16 GiB\n"}
+,{"stream_name":"stdout","time":41.900760932,"data":"record types: {'Event': 18568, 'FileObject': 1118, 'Subject': 133, 'SrcSinkObject': 70, 'NetFlowObject': 65, 'UnnamedPipeObject': 35, 'Principal': 10, 'Host': 1}\n"}
+,{"stream_name":"stdout","time":41.900788857,"data":"event field frequency: None\n"}
+,{"stream_name":"stdout","time":42.695732692,"data":"label summary: {'rows': 102359, 'unique_uuids': 102359, 'labels': {'contaminated': 100931, 'attack': 1428}, 'chains': {'wwtawwtal_bad_neighborhood': 100170, 'cadets_3.14_success': 770, 'downstream_contamination': 760, 'cadets_3.13_success': 655, 'cadets_3.1_success': 3, 'cadets_3.8_fail': 1}, 'n_missing_timestamp': 7, 'ts_utc_min': '2018-04-05T19:49:08', 'ts_utc_max': '2018-04-13T21:35:56', 'attack_process_names': {'master': 697, 'inetd': 604, 'sshd': 99, '/usr/local/libexec/imapd': 4, '/tmp/test': 4, '/usr/bin/uname': 2, '/var/log/sendmail': 2, '/tmp/minions': 2, '/tmp/XIM': 2, 'unknown_proc_128': 2, '/tmp/tmux-1002': 2, '/tmp/vUgefal': 1, 'nginx': 1, '/tmp/font': 1, '/tmp/main': 1}, 'contaminated_process_names': {'bash': 100929, 'nginx': 2}, 'tz_offset_hours_applied': 5.0, 'hash': 'a417a70642669a2e7c1d6abb5f5c61e16c16f8261f46137336ac669b670f3687'}\n"}
+,{"stream_name":"stdout","time":42.695772857,"data":"\n"}
+,{"stream_name":"stdout","time":42.695778677,"data":"attack windows:\n"}
+,{"stream_name":"stdout","time":42.695783206,"data":"              attack_chain         labels      n  n_with_timestamp     start_ns       end_ns\n"}
+,{"stream_name":"stdout","time":42.69578764,"data":"        cadets_3.1_success       [attack]      3                 2 1.522958e+18 1.523029e+18\n"}
+,{"stream_name":"stdout","time":42.695792015,"data":"wwtawwtal_bad_neighborhood [contaminated] 100170            100170 1.522984e+18 1.523655e+18\n"}
+,{"stream_name":"stdout","time":42.695809127,"data":"  downstream_contamination [contaminated]    760               760 1.523474e+18 1.523626e+18\n"}
+,{"stream_name":"stdout","time":42.695822256,"data":"       cadets_3.13_success       [attack]    655               651 1.523556e+18 1.523595e+18\n"}
+,{"stream_name":"stdout","time":42.695825879,"data":"       cadets_3.14_success       [attack]    770               769 1.523558e+18 1.523655e+18\n"}
+,{"stream_name":"stdout","time":42.695829198,"data":"           cadets_3.8_fail [contaminated]      1                 0          NaN          NaN\n"}
+,{"stream_name":"stdout","time":42.695832557,"data":"\n"}
+,{"stream_name":"stdout","time":42.695835795,"data":"label policy:\n"}
+,{"stream_name":"stdout","time":42.695838933,"data":"  positives: ground-truth label == 'attack'\n"}
+,{"stream_name":"stdout","time":42.695842192,"data":"  negatives: test-window nodes with no attack label and no contaminated label\n"}
+,{"stream_name":"stdout","time":42.695845479,"data":"  excluded: ground-truth label == 'contaminated' (poison-adjacent, neither attack nor clean)\n"}
+,{"stream_name":"stdout","time":42.69584902,"data":"  benign_reference: nodes with no ground-truth row, in the train or calibration split, whose last event precedes the start of any attack window\n"}
+,{"stream_name":"stdout","time":45.890141854,"data":"-- STAGE 01_probe.ipynb finished in 34s\n"}
+,{"stream_name":"stdout","time":45.890929654,"data":"\n"}
+,{"stream_name":"stdout","time":45.890943121,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":45.890947494,"data":"STAGE  02_build_graph.ipynb\n"}
+,{"stream_name":"stdout","time":45.890950838,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":46.318606559,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":46.318638348,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":46.318642781,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":46.318646256,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":46.523216565,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":46.523267867,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":46.523273032,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":46.5232769,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":46.523280964,"data":"\n"}
+,{"stream_name":"stderr","time":46.523284506,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":46.523288316,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":46.523292055,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":46.523295683,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":47.398557178,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":47.398588605,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":47.399750422,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":47.399781278,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":47.414090298,"data":"[build_graph] group /kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official-2.json (2 parts)\n"}
+,{"stream_name":"stdout","time":74.115751084,"data":"[build_graph] 1.0M lines, 0.06M nodes, 0.0M edges, 0 bad, 0.4 min\n"}
+,{"stream_name":"stdout","time":100.72521027,"data":"[build_graph] 2.0M lines, 0.17M nodes, 0.0M edges, 0 bad, 0.9 min\n"}
+,{"stream_name":"stdout","time":127.469813863,"data":"[build_graph] 3.0M lines, 0.24M nodes, 2.0M edges, 0 bad, 1.3 min\n"}
+,{"stream_name":"stdout","time":153.786741105,"data":"[build_graph] 4.0M lines, 0.31M nodes, 2.0M edges, 0 bad, 1.8 min\n"}
+,{"stream_name":"stdout","time":180.2650926,"data":"[build_graph] 5.0M lines, 0.38M nodes, 4.0M edges, 0 bad, 2.2 min\n"}
+,{"stream_name":"stdout","time":207.210670734,"data":"[build_graph] 6.0M lines, 0.45M nodes, 4.0M edges, 0 bad, 2.7 min\n"}
+,{"stream_name":"stdout","time":234.588225094,"data":"[build_graph] 7.0M lines, 0.52M nodes, 6.0M edges, 0 bad, 3.1 min\n"}
+,{"stream_name":"stdout","time":260.87243702,"data":"[build_graph] 8.0M lines, 0.58M nodes, 6.0M edges, 0 bad, 3.6 min\n"}
+,{"stream_name":"stdout","time":272.431142852,"data":"[build_graph] group /kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json (3 parts)\n"}
+,{"stream_name":"stdout","time":287.87627949,"data":"[build_graph] 9.0M lines, 0.65M nodes, 8.0M edges, 0 bad, 4.0 min\n"}
+,{"stream_name":"stdout","time":314.0763097,"data":"[build_graph] 10.0M lines, 0.72M nodes, 8.0M edges, 0 bad, 4.4 min\n"}
+,{"stream_name":"stdout","time":340.575612598,"data":"[build_graph] 11.0M lines, 0.79M nodes, 10.0M edges, 0 bad, 4.9 min\n"}
+,{"stream_name":"stdout","time":366.790574507,"data":"[build_graph] 12.0M lines, 0.86M nodes, 10.0M edges, 0 bad, 5.3 min\n"}
+,{"stream_name":"stdout","time":393.637917772,"data":"[build_graph] 13.0M lines, 0.92M nodes, 12.0M edges, 0 bad, 5.8 min\n"}
+,{"stream_name":"stdout","time":419.401114887,"data":"[build_graph] 14.0M lines, 1.00M nodes, 12.0M edges, 0 bad, 6.2 min\n"}
+,{"stream_name":"stdout","time":445.674458052,"data":"[build_graph] 15.0M lines, 1.07M nodes, 12.0M edges, 0 bad, 6.6 min\n"}
+,{"stream_name":"stdout","time":472.30710673,"data":"[build_graph] 16.0M lines, 1.14M nodes, 14.0M edges, 0 bad, 7.1 min\n"}
+,{"stream_name":"stdout","time":498.923428528,"data":"[build_graph] 17.0M lines, 1.19M nodes, 14.0M edges, 0 bad, 7.5 min\n"}
+,{"stream_name":"stdout","time":525.731456093,"data":"[build_graph] 18.0M lines, 1.26M nodes, 16.0M edges, 0 bad, 8.0 min\n"}
+,{"stream_name":"stdout","time":551.955875692,"data":"[build_graph] 19.0M lines, 1.32M nodes, 16.0M edges, 0 bad, 8.4 min\n"}
+,{"stream_name":"stdout","time":578.918174629,"data":"[build_graph] 20.0M lines, 1.39M nodes, 18.0M edges, 0 bad, 8.9 min\n"}
+,{"stream_name":"stdout","time":605.49440904,"data":"[build_graph] 21.0M lines, 1.44M nodes, 18.0M edges, 0 bad, 9.3 min\n"}
+,{"stream_name":"stdout","time":632.056032944,"data":"[build_graph] 22.0M lines, 1.51M nodes, 20.0M edges, 0 bad, 9.7 min\n"}
+,{"stream_name":"stdout","time":644.278982131,"data":"nodes: /kaggle/working/hiws/processed/nodes.parquet\n"}
+,{"stream_name":"stdout","time":644.279015801,"data":"edges: /kaggle/working/hiws/processed/edges.parquet\n"}
+,{"stream_name":"stdout","time":644.279026597,"data":"stats: {'event_type_ids': {'EVENT_READ': 0, 'EVENT_WRITE': 1, 'EVENT_EXIT': 2, 'EVENT_FORK': 3, 'EVENT_CLOSE': 4, 'EVENT_EXECUTE': 5, 'EVENT_OPEN': 6, 'EVENT_MMAP': 7, 'EVENT_MODIFY_PROCESS': 8, 'EVENT_LSEEK': 9, 'EVENT_CHANGE_PRINCIPAL': 10, 'EVENT_FCNTL': 11, 'EVENT_CREATE_OBJECT': 12, 'EVENT_SENDTO': 13, 'EVENT_ADD_OBJECT_ATTRIBUTE': 14, 'EVENT_RECVMSG': 15, 'EVENT_TRUNCATE': 16, 'EVENT_UNLINK': 17, 'EVENT_CONNECT': 18, 'EVENT_ACCEPT': 19, 'EVENT_BIND': 20, 'EVENT_SIGNAL': 21, 'EVENT_RECVFROM': 22, 'EVENT_MODIFY_FILE_ATTRIBUTES': 23, 'EVENT_RENAME': 24, 'EVENT_FLOWS_TO': 25, 'EVENT_MPROTECT': 26, 'EVENT_LOGIN': 27, 'EVENT_OTHER': 28, 'EVENT_SENDMSG': 29, 'EVENT_LINK': 30}, 'syscall_names': {'aue_read': 0, 'aue_write': 1, 'aue_exit': 2, 'aue_fork': 3, 'aue_close': 4, 'aue_execve': 5, 'aue_openat_rwtc': 6, 'aue_pread': 7, 'aue_mmap': 8, 'aue_open_rwtc': 9, 'aue_umask': 10, 'aue_lseek': 11, 'aue_setgid': 12, 'aue_fcntl': 13, 'aue_socketpair': 14, 'aue_sendto': 15, 'aue_recvmsg': 16, 'aue_fchdir': 17, 'aue_ftruncate': 18, 'aue_unlink': 19, 'aue_connect': 20, 'aue_accept': 21, 'aue_pipe': 22, 'aue_bind': 23, 'aue_kill': 24, 'aue_recvfrom': 25, 'aue_writev': 26, 'aue_chown': 27, 'aue_rename': 28, 'aue_setuid': 29, 'aue_chdir': 30, 'aue_mprotect': 31, 'aue_setresuid': 32, 'aue_setresgid': 33, 'aue_setlogin': 34, 'aue_setegid': 35, 'aue_seteuid': 36, 'aue_posix_openpt': 37, 'aue_sendmsg': 38, 'aue_closefrom': 39, 'aue_vfork': 40, 'aue_utimes': 41, 'aue_chmod': 42, 'aue_link': 43, 'aue_futimes': 44, 'aue_fchmod': 45, 'aue_mkdir': 46, 'aue_rmdir': 47, 'aue_fchown': 48, 'aue_pwrite': 49, 'aue_unlinkat': 50, 'aue_listen': 51, 'aue_setreuid': 52, 'aue_mkdirat': 53, 'aue_pdfork': 54}, 'exec_names': {'alpine': 0, 'sleep': 1, 'bash': 2, 'date': 3, 'lsof': 4, 'python2.7': 5, 'sh': 6, 'ntpd': 7, 'ls': 8, 'sendmail': 9, 'sshd': 10, 'syslogd': 11, 'devd': 12, 'imapd': 13, 'nohup': 14, 'env': 15, 'ifconfig': 16, 'grep': 17, 'awk': 18, 'sudo': 19, 'master': 20, 'pickup': 21, 'vmstat': 22, 'top': 23, 'head': 24, 'resizewin': 25, 'fortune': 26, 'less': 27, 'netstat': 28, 'cron': 29, 'atrun': 30, 'dhclient': 31, 'qmgr': 32, 'inetd': 33, 'mlock': 34, 'smtpd': 35, 'proxymap': 36, 'anvil': 37, 'trivial-rewrite': 38, 'cleanup': 39, 'local': 40, 'sysctl': 41, 'mv': 42, 'dd': 43, 'dmesg': 44, 'newsyslog': 45, 'uptime': 46, 'nginx': 47, 'php-fpm': 48, 'mkdir': 49, 'wget': 50, 'find': 51, 'rm': 52, 'unlink': 53, 'bzip2': 54, 'adjkerntz': 55, 'hostname': 56, 'route': 57, 'cat': 58, 'lockf': 59, 'mktemp': 60, 'tty': 61, 'mail': 62, 'cp': 63, 'wc': 64, 'tee': 65, 'msgs': 66, 'mailwrapper': 67, 'cmp': 68, 'chkgrp': 69, 'df': 70, 'egrep': 71, 'mount': 72, 'sed': 73, 'ipfw': 74, 'pfctl': 75, 'nawk': 76, 'pkg': 77, 'stat': 78, 'jot': 79, 'bzcat': 80, 'sort': 81, 'uniq': 82, 'kenv': 83, 'ps': 84, 'expr': 85, 'xz': 86, 'mail.local': 87, 'ipop3d': 88, 'tmux-1002': 89, 'minions': 90, 'ssh': 91, 'kldstat': 92, 'XIM': 93, 'main': 94, 'test': 95, 'pwait': 96, 'tr': 97, 'limits': 98, 'uname': 99, 'ipfstat': 100, 'diff': 101, 'pEja72mA': 102, 'whoami': 103, 'procstat': 104, 'getty': 105, 'login': 106, 'init': 107, 'kill': 108, 'postmap': 109, 'vi': 110, 'basename': 111, 'id': 112, 'pw': 113, 'cut': 114, 'stty': 115, 'pwd_mkdb': 116, 'smtp': 117, 'bounce': 118, 'which': 119, 'tail': 120, 'su': 121, 'screen': 122, 'csh': 123, 'locale': 124, 'ping': 125, 'links': 126, 'vUgefal': 127}, 'host_names': {'ta1-cadets': 0, '83C8ED1F-5045-DBCD-B39F-918F0DF4F851': 1}, 'record_type_counts': {'Host': 2, 'FileObject': 1353888, 'Principal': 42, 'Subject': 117267, 'Event': 20743978, 'NetFlowObject': 48975, 'SrcSinkObject': 54082, 'UnnamedPipeObject': 27041}, 'event_type_counts': {'EVENT_READ': 6358312, 'EVENT_WRITE': 697824, 'EVENT_EXIT': 113522, 'EVENT_FORK': 116781, 'EVENT_CLOSE': 3179258, 'EVENT_EXECUTE': 110507, 'EVENT_OPEN': 1966624, 'EVENT_MMAP': 2334534, 'EVENT_MODIFY_PROCESS': 573039, 'EVENT_LSEEK': 2014933, 'EVENT_CHANGE_PRINCIPAL': 132025, 'EVENT_FCNTL': 2322915, 'EVENT_CREATE_OBJECT': 529892, 'EVENT_SENDTO': 60067, 'EVENT_ADD_OBJECT_ATTRIBUTE': 18608, 'EVENT_RECVMSG': 2794, 'EVENT_TRUNCATE': 3233, 'EVENT_UNLINK': 21943, 'EVENT_CONNECT': 49398, 'EVENT_ACCEPT': 24327, 'EVENT_BIND': 70, 'EVENT_SIGNAL': 1982, 'EVENT_RECVFROM': 60746, 'EVENT_MODIFY_FILE_ATTRIBUTES': 22681, 'EVENT_RENAME': 8289, 'EVENT_FLOWS_TO': 485, 'EVENT_MPROTECT': 5028, 'EVENT_LOGIN': 5453, 'EVENT_OTHER': 767, 'EVENT_SENDMSG': 1546, 'EVENT_LINK': 6395}, 'nodes': 1528287, 'edges': 20743978, 'bad_lines': 0, 'total_lines': 22345275, 'elapsed_min': 9.93}\n"}
+,{"stream_name":"stdout","time":646.346723282,"data":"NODES: ['node_id', 'uuid', 'node_type', 'host_id', 'pid', 'ppid', 'exec_id', 'first_ts', 'last_ts', 'event_count', 'name']\n"}
+,{"stream_name":"stdout","time":646.346759107,"data":"node_id         int32\n"}
+,{"stream_name":"stdout","time":646.346771685,"data":"uuid           object\n"}
+,{"stream_name":"stdout","time":646.346775737,"data":"node_type        int8\n"}
+,{"stream_name":"stdout","time":646.346779061,"data":"host_id         int16\n"}
+,{"stream_name":"stdout","time":646.346782337,"data":"pid             int32\n"}
+,{"stream_name":"stdout","time":646.346785553,"data":"ppid            int32\n"}
+,{"stream_name":"stdout","time":646.346788818,"data":"exec_id         int32\n"}
+,{"stream_name":"stdout","time":646.346792129,"data":"first_ts        int64\n"}
+,{"stream_name":"stdout","time":646.346795312,"data":"last_ts         int64\n"}
+,{"stream_name":"stdout","time":646.346798533,"data":"event_count     int32\n"}
+,{"stream_name":"stdout","time":646.346801727,"data":"name           object\n"}
+,{"stream_name":"stdout","time":646.346805119,"data":"\n"}
+,{"stream_name":"stdout","time":646.346808372,"data":"EDGES: ['ts', 'seq', 'etype', 'subj', 'obj1', 'obj2', 'host_id', 'exec_id', 'syscall_id', 'obj1_bucket', 'obj2_bucket', 'ppid']\n"}
+,{"stream_name":"stdout","time":646.346811909,"data":"ts             int64\n"}
+,{"stream_name":"stdout","time":646.346815186,"data":"seq            int64\n"}
+,{"stream_name":"stdout","time":646.346818394,"data":"etype          int16\n"}
+,{"stream_name":"stdout","time":646.346823188,"data":"subj           int32\n"}
+,{"stream_name":"stdout","time":646.346826566,"data":"obj1           int32\n"}
+,{"stream_name":"stdout","time":646.346831412,"data":"obj2           int32\n"}
+,{"stream_name":"stdout","time":646.346834992,"data":"host_id        int16\n"}
+,{"stream_name":"stdout","time":646.346838617,"data":"exec_id        int32\n"}
+,{"stream_name":"stdout","time":646.346842166,"data":"syscall_id     int32\n"}
+,{"stream_name":"stdout","time":646.346846351,"data":"obj1_bucket    int32\n"}
+,{"stream_name":"stdout","time":646.346850199,"data":"obj2_bucket    int32\n"}
+,{"stream_name":"stdout","time":646.346853884,"data":"ppid           int32\n"}
+,{"stream_name":"stdout","time":646.873841347,"data":"-- STAGE 02_build_graph.ipynb finished in 601s\n"}
+,{"stream_name":"stdout","time":646.8746591,"data":"\n"}
+,{"stream_name":"stdout","time":646.874677758,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":646.874687161,"data":"STAGE  03_representations.ipynb\n"}
+,{"stream_name":"stdout","time":646.874689947,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":647.294781241,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":647.294812206,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":647.294816715,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":647.294820245,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":647.49921289,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":647.499256221,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":647.499262311,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":647.49926699,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":647.499271366,"data":"\n"}
+,{"stream_name":"stderr","time":647.499275583,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":647.499280935,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":647.499285751,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":647.499290131,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":648.371949824,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":648.371980636,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":648.373448723,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":648.37346955,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":652.718341141,"data":"(113343, 13) observations 123 identities\n"}
+,{"stream_name":"stdout","time":652.718370954,"data":"{'observations': 113343, 'reference': 50762, 'test': 33480, 'positive': 1426, 'negative': 32054, 'excluded_contaminated': 29030, 'identities_total': 123, 'identities_reference': 91}\n"}
+,{"stream_name":"stdout","time":653.337206324,"data":"token vocabulary: 54\n"}
+,{"stream_name":"stdout","time":703.908673155,"data":"h0 (node features): (113487, 32) | node_ids: (113487,)\n"}
+,{"stream_name":"stdout","time":743.779474132,"data":"node features: (1528287, 32) | with process: 113379 | with object: 1450017 | zero: 78166\n"}
+,{"stream_name":"stdout","time":743.77950662,"data":"\n"}
+,{"stream_name":"stdout","time":743.779512966,"data":"=== Training GNN with seed 42 ===\n"}
+,{"stream_name":"stderr","time":750.45438507,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)\n"}
+,{"stream_name":"stderr","time":750.45441798,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.454423815,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)\n"}
+,{"stream_name":"stderr","time":750.454429803,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.454434238,"data":"\n"}
+,{"stream_name":"stderr","time":750.454438439,"data":"\n"}
+,{"stream_name":"stderr","time":750.454442685,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)\n"}
+,{"stream_name":"stderr","time":750.454459096,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.454462819,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)\n"}
+,{"stream_name":"stderr","time":750.45446731,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.454470777,"data":"\n"}
+,{"stream_name":"stderr","time":750.455309149,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)\n"}
+,{"stream_name":"stderr","time":750.455330456,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.455334627,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)\n"}
+,{"stream_name":"stderr","time":750.45533919,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.455342543,"data":"\n"}
+,{"stream_name":"stderr","time":750.455345781,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse invariant checks are implicitly disabled. Memory errors (e.g. SEGFAULT) will occur when operating on a sparse tensor which violates the invariants, but checks incur performance overhead. To silence this warning, explicitly opt in or out. See `torch.sparse.check_sparse_tensor_invariants.__doc__` for guidance.  (Triggered internally at /pytorch/aten/src/ATen/Context.cpp:760.)\n"}
+,{"stream_name":"stderr","time":750.45535101,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stderr","time":750.455354856,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/repr/gnn.py:76: UserWarning: Sparse CSR tensor support is in beta state. If you miss a functionality in the sparse tensor support, please submit a feature request to https://github.com/pytorch/pytorch/issues. (Triggered internally at /pytorch/aten/src/ATen/SparseCsrTensorImpl.cpp:49.)\n"}
+,{"stream_name":"stderr","time":750.455359146,"data":"  return torch.sparse_csr_tensor(\n"}
+,{"stream_name":"stdout","time":757.03076249,"data":"  [gnn seed=42] step   0 loss 3.2186\n"}
+,{"stream_name":"stdout","time":768.751829934,"data":"  [gnn seed=42] step  50 loss 0.2726\n"}
+,{"stream_name":"stdout","time":780.534440126,"data":"  [gnn seed=42] step 100 loss 0.2281\n"}
+,{"stream_name":"stdout","time":792.376170169,"data":"  [gnn seed=42] step 150 loss 0.2130\n"}
+,{"stream_name":"stdout","time":804.29435358,"data":"  [gnn seed=42] step 200 loss 0.2063\n"}
+,{"stream_name":"stdout","time":816.317656119,"data":"  [gnn seed=42] step 250 loss 0.2034\n"}
+,{"stream_name":"stdout","time":828.170544352,"data":"  [gnn seed=42] step 299 loss 0.1993\n"}
+,{"stream_name":"stdout","time":828.172540025,"data":"seed 42: params=8192 | final loss=0.1993468999862671\n"}
+,{"stream_name":"stdout","time":828.17256114,"data":"\n"}
+,{"stream_name":"stdout","time":828.172566761,"data":"=== Training GNN with seed 7 ===\n"}
+,{"stream_name":"stdout","time":828.655339777,"data":"  [gnn seed=7] step   0 loss 2.1140\n"}
+,{"stream_name":"stdout","time":840.855392408,"data":"  [gnn seed=7] step  50 loss 0.2610\n"}
+,{"stream_name":"stdout","time":853.128730605,"data":"  [gnn seed=7] step 100 loss 0.2229\n"}
+,{"stream_name":"stdout","time":865.52440573,"data":"  [gnn seed=7] step 150 loss 0.2127\n"}
+,{"stream_name":"stdout","time":878.087607808,"data":"  [gnn seed=7] step 200 loss 0.2064\n"}
+,{"stream_name":"stdout","time":890.704623738,"data":"  [gnn seed=7] step 250 loss 0.2026\n"}
+,{"stream_name":"stdout","time":902.906651272,"data":"  [gnn seed=7] step 299 loss 0.2005\n"}
+,{"stream_name":"stdout","time":902.908934497,"data":"seed 7: params=8192 | final loss=0.20050524175167084\n"}
+,{"stream_name":"stdout","time":902.908957199,"data":"\n"}
+,{"stream_name":"stdout","time":902.908962916,"data":"=== Training GNN with seed 123 ===\n"}
+,{"stream_name":"stdout","time":903.387090454,"data":"  [gnn seed=123] step   0 loss 2.7892\n"}
+,{"stream_name":"stdout","time":915.766790714,"data":"  [gnn seed=123] step  50 loss 0.2478\n"}
+,{"stream_name":"stdout","time":928.125940341,"data":"  [gnn seed=123] step 100 loss 0.2181\n"}
+,{"stream_name":"stdout","time":940.493466439,"data":"  [gnn seed=123] step 150 loss 0.2079\n"}
+,{"stream_name":"stdout","time":952.930167459,"data":"  [gnn seed=123] step 200 loss 0.2016\n"}
+,{"stream_name":"stdout","time":965.42962559,"data":"  [gnn seed=123] step 250 loss 0.1996\n"}
+,{"stream_name":"stdout","time":977.666645935,"data":"  [gnn seed=123] step 299 loss 0.1981\n"}
+,{"stream_name":"stdout","time":977.668029934,"data":"seed 123: params=8192 | final loss=0.1981424242258072\n"}
+,{"stream_name":"stdout","time":980.515462438,"data":"seed 42: embeddings (113343, 45) -\u003e embeddings_seed42.parquet\n"}
+,{"stream_name":"stdout","time":983.152379662,"data":"seed 7: embeddings (113343, 45) -\u003e embeddings_seed7.parquet\n"}
+,{"stream_name":"stdout","time":985.77117105,"data":"seed 123: embeddings (113343, 45) -\u003e embeddings_seed123.parquet\n"}
+,{"stream_name":"stdout","time":985.936522457,"data":"legacy embeddings.parquet written (primary seed)\n"}
+,{"stream_name":"stdout","time":985.936549369,"data":"embeddings: all seeds written\n"}
+,{"stream_name":"stdout","time":989.030270468,"data":"-- STAGE 03_representations.ipynb finished in 342s\n"}
+,{"stream_name":"stdout","time":989.031057705,"data":"\n"}
+,{"stream_name":"stdout","time":989.031069788,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":989.031076179,"data":"STAGE  04_detector_baseline.ipynb\n"}
+,{"stream_name":"stdout","time":989.031080485,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":989.495400219,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":989.495432599,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":989.495467055,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":989.495473077,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":989.703184902,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":989.703234991,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":989.703239497,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":989.70326009,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":989.703264578,"data":"\n"}
+,{"stream_name":"stderr","time":989.703372873,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":989.703378648,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":989.703382432,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":989.703386021,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":990.718544933,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":990.718574273,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":990.721454998,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":990.721471244,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":991.327010598,"data":"seed 42: pooled fallback identities: {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}\n"}
+,{"stream_name":"stdout","time":991.327066864,"data":"seed 42: model summary: {'n_identities': 45, 'epsilon': 0.995, 'min_samples': 30, 'pooled_R': 1.0933499280792454, 'pooled_n': 50762, 'identities_below_min': {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}}\n"}
+,{"stream_name":"stdout","time":991.674476689,"data":"seed 7: pooled fallback identities: {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}\n"}
+,{"stream_name":"stdout","time":991.674528286,"data":"seed 7: model summary: {'n_identities': 45, 'epsilon': 0.995, 'min_samples': 30, 'pooled_R': 1.0182290145149837, 'pooled_n': 50762, 'identities_below_min': {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}}\n"}
+,{"stream_name":"stdout","time":991.816117979,"data":"seed 123: pooled fallback identities: {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}\n"}
+,{"stream_name":"stdout","time":991.816150414,"data":"seed 123: model summary: {'n_identities': 45, 'epsilon': 0.995, 'min_samples': 30, 'pooled_R': 1.0411917440158336, 'pooled_n': 50762, 'identities_below_min': {'awk': 18, 'basename': 11, 'bounce': 4, 'bzcat': 3, 'bzip2': 4, 'chkgrp': 4, 'cmp': 19, 'cut': 1, 'df': 5, 'diff': 4, 'egrep': 11, 'expr': 8, 'grep': 14, 'id': 1, 'ifconfig': 2, 'ipfstat': 2, 'ipfw': 1, 'jot': 3, 'kenv': 3, 'kill': 8, 'kldstat': 1, 'less': 4, 'lockf': 8, 'mail': 8, 'mktemp': 20, 'mount': 10, 'msgs': 4, 'nawk': 1, 'pfctl': 1, 'postmap': 5, 'ps': 21, 'pw': 3, 'pwd_mkdb': 2, 'route': 24, 'sed': 9, 'smtp': 4, 'sort': 5, 'stat': 2, 'stty': 3, 'sudo': 26, 'tail': 2, 'tty': 8, 'uniq': 1, 'vi': 4, 'which': 2, 'xz': 4}}\n"}
+,{"stream_name":"stdout","time":992.015711381,"data":"GATE 1 PASSED  roc_auc=0.7453 (min_auc=0.70, n_pos=1426, n_neg=32054)\n"}
+,{"stream_name":"stdout","time":992.015737547,"data":"{'roc_auc': 0.7452890025781354, 'pr_auc': 0.0924928102003453, 'n_pos': 1426, 'n_neg': 32054, 'min_auc': 0.7}\n"}
+,{"stream_name":"stdout","time":992.015742191,"data":"{'score_mean_attack': 0.4818233244824475, 'score_mean_benign': 0.30415138159028876, 'hints': ['1. Wrong centroid: node scored against the pooled/global mu instead of its own mu_c.', '2. Wrong identity label: the c used to score differs from the c used to fit mu_c (check lowercase + basename normalisation on BOTH sides).', '3. Inverted sign: score or label flipped.'], 'auc_direction': 'attacks score HIGHER (correct orientation)'}\n"}
+,{"stream_name":"stdout","time":992.40398127,"data":"seed 42: scores saved\n"}
+,{"stream_name":"stdout","time":992.701785543,"data":"seed 7: scores saved\n"}
+,{"stream_name":"stdout","time":992.954553863,"data":"seed 123: scores saved\n"}
+,{"stream_name":"stdout","time":992.954592311,"data":"multi-seed averaged scores saved\n"}
+,{"stream_name":"stdout","time":993.029780605,"data":"legacy embeddings_scored.parquet written (primary seed)\n"}
+,{"stream_name":"stdout","time":993.029819695,"data":"\n"}
+,{"stream_name":"stdout","time":993.029824041,"data":"GATE 1 PASSED — proceed to notebook 05\n"}
+,{"stream_name":"stdout","time":994.285301451,"data":"baseline global_density   ROC-AUC = 0.8603\n"}
+,{"stream_name":"stdout","time":994.285325663,"data":"baseline structural       ROC-AUC = 0.7145\n"}
+,{"stream_name":"stdout","time":994.285329987,"data":"      baseline  roc_auc\n"}
+,{"stream_name":"stdout","time":994.285333463,"data":"global_density 0.860274\n"}
+,{"stream_name":"stdout","time":994.28533687,"data":"    structural 0.714450\n"}
+,{"stream_name":"stdout","time":994.709792255,"data":"-- STAGE 04_detector_baseline.ipynb finished in 6s\n"}
+,{"stream_name":"stdout","time":994.710674192,"data":"\n"}
+,{"stream_name":"stdout","time":994.710698267,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":994.710703284,"data":"STAGE  05_vulnerability_map.ipynb\n"}
+,{"stream_name":"stdout","time":994.710707221,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":995.130747882,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":995.130776641,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":995.130781943,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":995.130786167,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":995.336196131,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":995.336225996,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":995.336230949,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":995.336234785,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":995.336238859,"data":"\n"}
+,{"stream_name":"stderr","time":995.336242413,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":995.336246154,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":995.336249923,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":995.3362536,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":996.213698469,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":996.213728861,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":996.214601527,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":996.214621359,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":1494.110167029,"data":"       identity   N_c      R_c  evasion_capacity\n"}
+,{"stream_name":"stdout","time":1494.110200802,"data":"       proxymap    75 0.610595          5.249233\n"}
+,{"stream_name":"stdout","time":1494.110206673,"data":"          anvil    57 0.513940          4.418300\n"}
+,{"stream_name":"stdout","time":1494.110211097,"data":"       sendmail    32 0.785919          3.746621\n"}
+,{"stream_name":"stdout","time":1494.110215384,"data":"             sh   675 1.118502          3.441653\n"}
+,{"stream_name":"stdout","time":1494.11021945,"data":"            pkg    59 0.995953          2.870547\n"}
+,{"stream_name":"stdout","time":1494.110224015,"data":"      newsyslog    76 0.695741          2.632489\n"}
+,{"stream_name":"stdout","time":1494.110227907,"data":"             wc    30 0.777147          2.612306\n"}
+,{"stream_name":"stdout","time":1494.11023193,"data":"             rm   103 0.819224          2.590055\n"}
+,{"stream_name":"stdout","time":1494.11023616,"data":"           bash   282 0.883125          2.507462\n"}
+,{"stream_name":"stdout","time":1494.110240725,"data":"           find    58 0.779638          2.333881\n"}
+,{"stream_name":"stdout","time":1494.11025717,"data":"            tee    32 0.875603          2.291422\n"}
+,{"stream_name":"stdout","time":1494.11026176,"data":"trivial-rewrite    72 0.338374          2.189337\n"}
+,{"stream_name":"stdout","time":1494.110265002,"data":"           wget    41 0.764016          2.139349\n"}
+,{"stream_name":"stdout","time":1494.110268087,"data":"            cat   103 0.699455          2.083604\n"}
+,{"stream_name":"stdout","time":1494.110271227,"data":"          dmesg    43 0.615383          2.012084\n"}
+,{"stream_name":"stdout","time":1494.110274499,"data":"        netstat   106 0.576818          1.885988\n"}
+,{"stream_name":"stdout","time":1494.110277662,"data":"           sshd  1118 0.803691          1.840330\n"}
+,{"stream_name":"stdout","time":1494.110280981,"data":"          local   281 0.375516          1.734418\n"}
+,{"stream_name":"stdout","time":1494.110284109,"data":"          smtpd   112 0.345276          1.645997\n"}
+,{"stream_name":"stdout","time":1494.110287581,"data":"             mv  3240 0.317053          1.618972\n"}
+,{"stream_name":"stdout","time":1494.110291506,"data":"        cleanup    71 0.241406          1.561940\n"}
+,{"stream_name":"stdout","time":1494.110294568,"data":"          imapd   821 0.454646          1.550021\n"}
+,{"stream_name":"stdout","time":1494.110298002,"data":"             ls    38 0.528056          1.532709\n"}
+,{"stream_name":"stdout","time":1494.110301641,"data":"      adjkerntz    48 0.147272          1.525102\n"}
+,{"stream_name":"stdout","time":1494.110305369,"data":"             cp   128 0.551371          1.407347\n"}
+,{"stream_name":"stdout","time":1494.110308783,"data":"         unlink   457 0.214137          1.093451\n"}
+,{"stream_name":"stdout","time":1494.110312017,"data":"         alpine    57 0.399997          1.071755\n"}
+,{"stream_name":"stdout","time":1494.110315389,"data":"        fortune   279 0.389474          1.053561\n"}
+,{"stream_name":"stdout","time":1494.110318674,"data":"         uptime    49 0.399806          0.962805\n"}
+,{"stream_name":"stdout","time":1494.110321885,"data":"      python2.7   252 0.614467          0.916521\n"}
+,{"stream_name":"stdout","time":1494.110325213,"data":"       hostname    40 0.187170          0.916047\n"}
+,{"stream_name":"stdout","time":1494.110328296,"data":"             dd   462 0.298524          0.807533\n"}
+,{"stream_name":"stdout","time":1494.110331995,"data":"          mkdir    53 0.201840          0.638136\n"}
+,{"stream_name":"stdout","time":1494.11033565,"data":"            top  3701 0.354734          0.584023\n"}
+,{"stream_name":"stdout","time":1494.110339068,"data":"          mlock  1225 0.287650          0.531253\n"}
+,{"stream_name":"stdout","time":1494.11034246,"data":"          atrun   921 0.030753          0.318463\n"}
+,{"stream_name":"stdout","time":1494.110345699,"data":"         pickup    50 0.154254          0.284052\n"}
+,{"stream_name":"stdout","time":1494.110348867,"data":"      resizewin   279 0.094292          0.244952\n"}
+,{"stream_name":"stdout","time":1494.110352212,"data":"         sysctl   464 0.044203          0.216339\n"}
+,{"stream_name":"stdout","time":1494.110355714,"data":"           date  3666 0.039066          0.086757\n"}
+,{"stream_name":"stdout","time":1494.110360942,"data":"           head  3661 0.017587          0.063101\n"}
+,{"stream_name":"stdout","time":1494.110364435,"data":"          sleep 14646 0.026109          0.057982\n"}
+,{"stream_name":"stdout","time":1494.110367804,"data":"           lsof  3663 0.043403          0.055249\n"}
+,{"stream_name":"stdout","time":1494.110371211,"data":"         vmstat  7322 0.017784          0.040204\n"}
+,{"stream_name":"stdout","time":1494.110379985,"data":"           cron  1506 0.010361          0.012601\n"}
+,{"stream_name":"stdout","time":1494.1497052,"data":"target list (top 10):\n"}
+,{"stream_name":"stdout","time":1494.149727105,"data":" rank  identity  N_c      R_c  R_c_ci_low  R_c_ci_high  R_c_corrected  mean_distance  p90_distance  entropy nearest_identity  nearest_centroid_distance  evasion_capacity  evasion_capacity_corrected\n"}
+,{"stream_name":"stdout","time":1494.149733654,"data":"    1  proxymap   75 0.610595    0.275866     0.626595       0.605622       0.073477      0.063626 1.710834            anvil                   0.116321          5.249233                    5.206480\n"}
+,{"stream_name":"stdout","time":1494.149738204,"data":"    2     anvil   57 0.513940    0.436041     0.545730       0.509138       0.133152      0.325405 1.907853         proxymap                   0.116321          4.418300                    4.377022\n"}
+,{"stream_name":"stdout","time":1494.149742422,"data":"    3  sendmail   32 0.785919    0.621612     0.813161       0.776119       0.402451      0.626946 2.100905            smtpd                   0.209767          3.746621                    3.699905\n"}
+,{"stream_name":"stdout","time":1494.149746449,"data":"    4        sh  675 1.118502    1.059366     1.190326       1.115465       0.270614      0.574750 1.921975        newsyslog                   0.324990          3.441653                    3.432310\n"}
+,{"stream_name":"stdout","time":1494.149750283,"data":"    5       pkg   59 0.995953    0.807307     1.065100       0.986808       0.615999      0.808123 1.016206             find                   0.346956          2.870547                    2.844188\n"}
+,{"stream_name":"stdout","time":1494.149753963,"data":"    6 newsyslog   76 0.695741    0.489406     0.747177       0.690112       0.078608      0.043103 1.865370        adjkerntz                   0.264290          2.632489                    2.611190\n"}
+,{"stream_name":"stdout","time":1494.149758024,"data":"    7        wc   30 0.777147    0.414016     0.779069       0.767139       0.180872      0.396854 1.429200         hostname                   0.297495          2.612306                    2.578666\n"}
+,{"stream_name":"stdout","time":1494.149761753,"data":"    8        rm  103 0.819224    0.694622     0.856765       0.813530       0.430354      0.570091 1.882044            mkdir                   0.316296          2.590055                    2.572055\n"}
+,{"stream_name":"stdout","time":1494.14976536,"data":"    9      bash  282 0.883125    0.311517     1.053512       0.879416       0.143390      0.203367 2.017338               sh                   0.352199          2.507462                    2.496930\n"}
+,{"stream_name":"stdout","time":1494.149769972,"data":"   10      find   58 0.779638    0.700301     0.858496       0.772417       0.345405      0.776288 1.110208               rm                   0.334052          2.333881                    2.312265\n"}
+,{"stream_name":"stdout","time":1494.424322491,"data":"[figures] wrote /kaggle/working/hiws/figures/rc_vs_nc.png\n"}
+,{"stream_name":"stdout","time":1494.425736711,"data":"figure written: rc_vs_nc\n"}
+,{"stream_name":"stdout","time":1494.949633986,"data":"-- STAGE 05_vulnerability_map.ipynb finished in 500s\n"}
+,{"stream_name":"stdout","time":1494.950430884,"data":"\n"}
+,{"stream_name":"stdout","time":1494.950451444,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":1494.950456479,"data":"STAGE  06_attack.ipynb\n"}
+,{"stream_name":"stdout","time":1494.950460397,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":1495.375501739,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":1495.375550067,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":1495.37555409,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":1495.375557512,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":1495.580479834,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":1495.580506917,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":1495.580525586,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":1495.580529546,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":1495.580533227,"data":"\n"}
+,{"stream_name":"stderr","time":1495.580536481,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":1495.580540056,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":1495.580543665,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":1495.580547339,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":1496.461971317,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":1496.462004649,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":1496.463654113,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":1496.463675941,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":1537.250564805,"data":"[attack.propagation] verified local re-embedding on 64 nodes, worst relative error 9.26e-04\n"}
+,{"stream_name":"stdout","time":1537.250595695,"data":"re-embedding verified\n"}
+,{"stream_name":"stdout","time":1563.378200959,"data":"pool sizes: {'agnostic': 233861, 'aware': {'adjkerntz': 116, 'alpine': 517, 'anvil': 374, 'atrun': 1865, 'awk': 63, 'basename': 27, 'bash': 11150, 'bounce': 71, 'bzcat': 13, 'bzip2': 20, 'cat': 199, 'chkgrp': 18, 'cleanup': 795, 'cmp': 52, 'cp': 153, 'cron': 6027, 'cut': 8, 'date': 3685, 'dd': 935, 'df': 19, 'diff': 25, 'dmesg': 59, 'egrep': 41, 'expr': 39, 'find': 84896, 'fortune': 292, 'grep': 47, 'head': 7331, 'hostname': 88, 'id': 7, 'ifconfig': 37, 'imapd': 9243, 'ipfstat': 12, 'ipfw': 9, 'jot': 12, 'kenv': 13, 'kill': 33, 'kldstat': 10, 'less': 24, 'local': 4125, 'lockf': 25, 'ls': 73, 'lsof': 7354, 'mail': 30, 'mkdir': 116, 'mktemp': 68, 'mlock': 5421, 'mount': 31, 'msgs': 14, 'mv': 3723, 'nawk': 11, 'netstat': 139, 'newsyslog': 224, 'pfctl': 10, 'pickup': 4905, 'pkg': 50009, 'postmap': 53, 'proxymap': 511, 'ps': 50, 'pw': 50, 'pwd_mkdb': 17, 'python2.7': 2108, 'resizewin': 290, 'rm': 955, 'route': 80, 'sed': 29, 'sendmail': 271, 'sh': 7318, 'sleep': 14634, 'smtp': 75, 'smtpd': 2858, 'sort': 13, 'sshd': 8170, 'stat': 14, 'stty': 8, 'sudo': 176, 'sysctl': 936, 'tail': 7, 'tee': 72, 'top': 7381, 'trivial-rewrite': 689, 'tty': 17, 'uniq': 5, 'unlink': 893, 'uptime': 77, 'vi': 60, 'vmstat': 7337, 'wc': 85, 'wget': 3255, 'which': 7, 'xz': 19}}\n"}
+,{"stream_name":"stdout","time":2194.620201242,"data":"selected 14 stratified baseline-flagged nodes across 10 identities\n"}
+,{"stream_name":"stdout","time":2194.620257996,"data":"strategy  budget  n_nodes  n_eligible  n_evaded  evasion_rate   ci_low  ci_high  n_ineligible  mean_score_before  mean_score_after  mean_displacement\n"}
+,{"stream_name":"stdout","time":2194.620272245,"data":"agnostic       1       14          13         2      0.153846 0.043258 0.422346             1           1.137296          1.092474           0.044822\n"}
+,{"stream_name":"stdout","time":2194.620276609,"data":"agnostic       2       14          13         2      0.153846 0.043258 0.422346             1           1.137296          1.076856           0.060440\n"}
+,{"stream_name":"stdout","time":2194.620280709,"data":"agnostic       5       14          13         3      0.230769 0.081795 0.502564             1           1.137296          1.014336           0.122959\n"}
+,{"stream_name":"stdout","time":2194.620303105,"data":"agnostic      10       14          13         6      0.461538 0.232061 0.708562             1           1.137296          0.970422           0.166873\n"}
+,{"stream_name":"stdout","time":2194.620306767,"data":"agnostic      20       14          13         8      0.615385 0.355229 0.822903             1           1.137296          0.941548           0.195748\n"}
+,{"stream_name":"stdout","time":2194.620310433,"data":"agnostic      50       14          13         9      0.692308 0.423693 0.873193             1           1.137296          0.889936           0.247360\n"}
+,{"stream_name":"stdout","time":2194.620314027,"data":"   aware       1       14          13         2      0.153846 0.043258 0.422346             1           1.137296          1.089185           0.048111\n"}
+,{"stream_name":"stdout","time":2194.620317685,"data":"   aware       2       14          13         3      0.230769 0.081795 0.502564             1           1.137296          1.058889           0.078407\n"}
+,{"stream_name":"stdout","time":2194.620321327,"data":"   aware       5       14          13         4      0.307692 0.126807 0.576307             1           1.137296          1.003333           0.133962\n"}
+,{"stream_name":"stdout","time":2194.620324987,"data":"   aware      10       14          13         8      0.615385 0.355229 0.822903             1           1.137296          0.964534           0.172761\n"}
+,{"stream_name":"stdout","time":2194.620328666,"data":"   aware      20       14          13         8      0.615385 0.355229 0.822903             1           1.137296          0.923093           0.214203\n"}
+,{"stream_name":"stdout","time":2194.620332299,"data":"   aware      50       14          13        10      0.769231 0.497436 0.918205             1           1.137296          0.881101           0.256195\n"}
+,{"stream_name":"stdout","time":2194.78423219,"data":"strategy radius_bucket  n_nodes  n_eligible  n_evaded  evasion_rate   ci_low  ci_high  n_ineligible  mean_score_before  mean_score_after  mean_displacement\n"}
+,{"stream_name":"stdout","time":2194.784257573,"data":"agnostic     [0.0,1.0)       78          78        30      0.384615 0.284490 0.495572             0           1.148980          1.009488           0.139492\n"}
+,{"stream_name":"stdout","time":2194.784262757,"data":"agnostic     [1.0,2.0)        6           0         0           NaN      NaN      NaN             6           0.985394          0.842988           0.142406\n"}
+,{"stream_name":"stdout","time":2194.784267008,"data":"   aware     [0.0,1.0)       78          78        35      0.448718 0.343344 0.558906             0           1.148980          0.995787           0.153193\n"}
+,{"stream_name":"stdout","time":2194.784271152,"data":"   aware     [1.0,2.0)        6           0         0           NaN      NaN      NaN             6           0.985394          0.868419           0.116975\n"}
+,{"stream_name":"stdout","time":2194.784277026,"data":"accounting invariants: {'ok': True, 'problems': {}, 'n_rows': 168, 'n_eligible': 156}\n"}
+,{"stream_name":"stderr","time":2194.84316595,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/attack/evaluate_attack.py:86: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.\n"}
+,{"stream_name":"stderr","time":2194.843196037,"data":"  for key, grp in frame.groupby(group_by, dropna=False):\n"}
+,{"stream_name":"stderr","time":2194.843201204,"data":"\n"}
+,{"stream_name":"stderr","time":2194.843205374,"data":"\n"}
+,{"stream_name":"stderr","time":2194.843209143,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/attack/evaluate_attack.py:86: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.\n"}
+,{"stream_name":"stderr","time":2194.843213871,"data":"  for key, grp in frame.groupby(group_by, dropna=False):\n"}
+,{"stream_name":"stderr","time":2194.843217604,"data":"\n"}
+,{"stream_name":"stderr","time":2194.844261903,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/attack/evaluate_attack.py:86: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.\n"}
+,{"stream_name":"stderr","time":2194.84427534,"data":"  for key, grp in frame.groupby(group_by, dropna=False):\n"}
+,{"stream_name":"stderr","time":2194.844279113,"data":"\n"}
+,{"stream_name":"stderr","time":2194.844282372,"data":"/kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project/src/attack/evaluate_attack.py:86: FutureWarning: The default of observed=False is deprecated and will be changed to True in a future version of pandas. Pass observed=False to retain current behavior or observed=True to adopt the future default and silence this warning.\n"}
+,{"stream_name":"stderr","time":2194.844286583,"data":"  for key, grp in frame.groupby(group_by, dropna=False):\n"}
+,{"stream_name":"stdout","time":2194.906007244,"data":"[figures] wrote /kaggle/working/hiws/figures/evasion_vs_budget.png\n"}
+,{"stream_name":"stdout","time":2195.532725599,"data":"-- STAGE 06_attack.ipynb finished in 701s\n"}
+,{"stream_name":"stdout","time":2195.533676495,"data":"\n"}
+,{"stream_name":"stdout","time":2195.533726834,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2195.533732864,"data":"STAGE  07_defense.ipynb\n"}
+,{"stream_name":"stdout","time":2195.533737013,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":2195.955163391,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2195.955195447,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2195.955204145,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2195.95522014,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2196.159149009,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2196.159181389,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2196.159207679,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2196.159211858,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2196.159229505,"data":"\n"}
+,{"stream_name":"stderr","time":2196.162199688,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2196.162220621,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2196.162225392,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2196.162229536,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2197.051913989,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":2197.051944767,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":2197.052875469,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":2197.052889808,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":2200.467873181,"data":"pooled threshold: 1.5427142127826625\n"}
+,{"stream_name":"stdout","time":2200.46789974,"data":"per-identity thresholds: 49\n"}
+,{"stream_name":"stdout","time":2204.857661423,"data":"GATE 2 PASSED  realised_fpr=0.0357 (nominal=0.05, accept 0.03-0.15, worst identity 'alpine' fpr=0.438)\n"}
+,{"stream_name":"stdout","time":2204.857688124,"data":"{'realised_fpr': 0.035720970861670934, 'nominal_alpha': 0.05, 'threshold': 0.95, 'n_benign': 32054, 'accept_low': 0.03, 'accept_high': 0.15, 'worst_identity': 'alpine', 'worst_identity_fpr': 0.4383561643835616}\n"}
+,{"stream_name":"stdout","time":2204.857694404,"data":"{'identities_over_limit': {}, 'n_identities_checked': 40}\n"}
+,{"stream_name":"stdout","time":2204.857698209,"data":"ellipsoid v2 scores saved\n"}
+,{"stream_name":"stdout","time":2205.000309459,"data":"[figures] wrote /kaggle/working/hiws/figures/fpr_vs_alpha.png\n"}
+,{"stream_name":"stdout","time":2205.001100054,"data":"\n"}
+,{"stream_name":"stdout","time":2205.001120105,"data":"GATE 2 PASSED\n"}
+,{"stream_name":"stdout","time":2205.012081929,"data":"ellipsoid model saved\n"}
+,{"stream_name":"stdout","time":2205.437141527,"data":"-- STAGE 07_defense.ipynb finished in 10s\n"}
+,{"stream_name":"stdout","time":2205.43815348,"data":"\n"}
+,{"stream_name":"stdout","time":2205.438167284,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2205.438172512,"data":"STAGE  08_attack_vs_defense.ipynb\n"}
+,{"stream_name":"stdout","time":2205.438176936,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":2205.866352642,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2205.866388017,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2205.866393098,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2205.866396846,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2206.071693849,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2206.071729171,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2206.071734683,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2206.071775916,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2206.071781371,"data":"\n"}
+,{"stream_name":"stderr","time":2206.071785006,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2206.071788823,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2206.071792782,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2206.071796609,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2206.96392177,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":2206.96395362,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":2206.964951664,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":2206.964975481,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":2265.978465461,"data":"defence model and pools loaded\n"}
+,{"stream_name":"stdout","time":2402.171131645,"data":"strategy  budget  n_nodes  n_eligible  n_evaded  evasion_rate  ci_low  ci_high  n_ineligible  mean_score_before  mean_score_after  mean_displacement\n"}
+,{"stream_name":"stdout","time":2402.171167606,"data":"   aware       1        5           5         0           0.0     0.0 0.434482             0           7.797949          7.710134           0.087815\n"}
+,{"stream_name":"stdout","time":2402.1711732,"data":"   aware       2        5           5         0           0.0     0.0 0.434482             0           7.797949          7.674628           0.123321\n"}
+,{"stream_name":"stdout","time":2402.171177805,"data":"   aware       5        5           5         0           0.0     0.0 0.434482             0           7.797949          7.537359           0.260589\n"}
+,{"stream_name":"stdout","time":2402.171182292,"data":"   aware      10        5           5         0           0.0     0.0 0.434482             0           7.797949          7.426901           0.371047\n"}
+,{"stream_name":"stdout","time":2402.171186668,"data":"   aware      20        5           5         0           0.0     0.0 0.434482             0           7.797949          7.316260           0.481689\n"}
+,{"stream_name":"stdout","time":2402.171191235,"data":"   aware      50        5           5         0           0.0     0.0 0.434482             0           7.797949          7.163514           0.634435\n"}
+,{"stream_name":"stdout","time":2402.929376044,"data":"                       variant  roc_auc_mean  roc_auc_std  pr_auc_mean realised_fpr_mean  precision_mean  recall_mean  f1_mean threshold n_pos n_neg\n"}
+,{"stream_name":"stdout","time":2402.929408512,"data":"                   ball_global      0.743603     0.027919     0.093027              None        0.097291     0.021739 0.035446      None  None  None\n"}
+,{"stream_name":"stdout","time":2402.929414588,"data":"                 ball_mondrian      0.743603     0.027919     0.093027              None        0.097291     0.021739 0.035446      None  None  None\n"}
+,{"stream_name":"stdout","time":2402.929419373,"data":"              ellipsoid_global      0.545383     0.000000     0.066150              None        0.000000     0.000000 0.000000      None  None  None\n"}
+,{"stream_name":"stdout","time":2402.92942391,"data":"            ellipsoid_mondrian      0.545383     0.000000     0.066150              None        0.000000     0.000000 0.000000      None  None  None\n"}
+,{"stream_name":"stdout","time":2402.929428372,"data":"ellipsoid_mondrian_v2_smoothed      0.545383     0.000000     0.066150              None        0.000000     0.000000 0.000000      None  None  None\n"}
+,{"stream_name":"stdout","time":2402.929443377,"data":"ellipsoid_mondrian_v2_covfloor      0.545383     0.000000     0.066150              None        0.000000     0.000000 0.000000      None  None  None\n"}
+,{"stream_name":"stdout","time":2403.166084437,"data":"[figures] wrote /kaggle/working/hiws/figures/evasion_vs_budget.png\n"}
+,{"stream_name":"stdout","time":2403.258255928,"data":"[figures] wrote /kaggle/working/hiws/figures/ablation_table.png\n"}
+,{"stream_name":"stdout","time":2403.882975385,"data":"-- STAGE 08_attack_vs_defense.ipynb finished in 198s\n"}
+,{"stream_name":"stdout","time":2403.884032877,"data":"\n"}
+,{"stream_name":"stdout","time":2403.884059837,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2403.884066577,"data":"STAGE  09_multiseed_strict.ipynb\n"}
+,{"stream_name":"stdout","time":2403.884071084,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":2404.315282576,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2404.315325261,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2404.315328861,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2404.315540501,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2404.522117442,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2404.522145801,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2404.522149957,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2404.522153464,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2404.522157152,"data":"\n"}
+,{"stream_name":"stderr","time":2404.522160318,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2404.522163794,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2404.522167146,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2404.522170479,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2405.408108379,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":2405.408139735,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":2405.409868859,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":2405.409895794,"data":"epsilon 0.995 | alpha 0.05 | seeds (42, 7, 123) | budgets (1, 2, 5, 10, 20, 50)\n"}
+,{"stream_name":"stdout","time":2405.769212419,"data":"           variant  n_seeds\n"}
+,{"stream_name":"stdout","time":2405.76923984,"data":" ball_per_identity        1\n"}
+,{"stream_name":"stdout","time":2405.76924572,"data":"ellipsoid_mondrian        1\n"}
+,{"stream_name":"stdout","time":2405.769250411,"data":"saved: /kaggle/working/hiws/results/multiseed_aggregate.csv\n"}
+,{"stream_name":"stdout","time":2406.214015449,"data":"cross-seed agreement: {'n_pairs': 3, 'mean_spearman': 0.9420297182622127, 'min_spearman': 0.9347348031800393}\n"}
+,{"stream_name":"stdout","time":2406.214057106,"data":"within-identity AUC: {'mean': 0.5292148874208096, 'min': 0.0, 'max': 1.0, 'n_identities': 15}\n"}
+,{"stream_name":"stdout","time":2406.214079387,"data":"forensic diagnostics saved\n"}
+,{"stream_name":"stdout","time":2406.229295676,"data":" item                                                             description    status                                                                                                                                               detail                                                evidence\n"}
+,{"stream_name":"stdout","time":2406.229318475,"data":"    1 Strict labels: a TP requires the node itself to be alerted and labelled satisfied positives are per-node GT attack labels; contaminated excluded from both classes; campaign coverage reported separately, never merged into precision                        src/data/labels.py test_cohort()\n"}
+,{"stream_name":"stdout","time":2406.229325467,"data":"    2           Top-B precision and campaign coverage at B in {10, 100, 1000}   partial                                                                       top-B precision uses a label-free tie-break (node id) for B in [10, 100, 1000] src/eval/metrics.py precision_coverage_at_b_campaigns()\n"}
+,{"stream_name":"stdout","time":2406.229331054,"data":"    3             Replicated members: \u003e= 3 seeds with mean, interval, min/max satisfied                                                                     seeds used: [7, 42, 123]; headline numbers reported as mean +/- std with min/max                                   src/eval/multiseed.py\n"}
+,{"stream_name":"stdout","time":2406.229337309,"data":"    4         Independent selection: thresholds/checkpoints fixed before test satisfied                                                 EPSILON/ALPHA/thresholds fixed in config (hash 291044c31f3a3b38); 0 artefact(s) resolved ambiguously             config_hash=291044c31f3a3b38, manifest.json\n"}
+,{"stream_name":"stdout","time":2406.229342154,"data":"    5               Chronological splits: train \u003c cal \u003c test asserted in code satisfied                                                                             split boundaries are constants and asserted chronological at import time                   src/data/splits.py validate_windows()\n"}
+,{"stream_name":"stdout","time":2406.229348109,"data":"    6   Transparent scores: per-node, per-seed scores + labels + config saved satisfied                                                                            per-node scores, labels and config are written to results/ for every seed                     src/eval/multiseed.py save_scores()\n"}
+,{"stream_name":"stdout","time":2406.554711177,"data":"-- STAGE 09_multiseed_strict.ipynb finished in 3s\n"}
+,{"stream_name":"stdout","time":2406.55584754,"data":"\n"}
+,{"stream_name":"stdout","time":2406.555867415,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2406.555874455,"data":"HIWS PIPELINE COMPLETE. Stages run: ['01_probe.ipynb', '02_build_graph.ipynb', '03_representations.ipynb', '04_detector_baseline.ipynb', '05_vulnerability_map.ipynb', '06_attack.ipynb', '07_defense.ipynb', '08_attack_vs_defense.ipynb', '09_multiseed_strict.ipynb']\n"}
+,{"stream_name":"stdout","time":2406.555880879,"data":"\n"}
+,{"stream_name":"stdout","time":2406.555885072,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2406.555889051,"data":"PROJECT A STAGE  pa_00_baseline_audit.ipynb\n"}
+,{"stream_name":"stdout","time":2406.555892901,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":2406.989348211,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2406.989389194,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2406.989394887,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2406.989399202,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2407.195753612,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2407.197574758,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2407.197580541,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2407.197584193,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2407.197587988,"data":"\n"}
+,{"stream_name":"stderr","time":2407.197597344,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2407.197600863,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2407.197604335,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2407.197607699,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2408.079521867,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":2408.079551363,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":2408.081325918,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":2408.529683757,"data":"          variant  roc_auc   pr_auc  n_pos  n_neg          score_direction      config_hash\n"}
+,{"stream_name":"stdout","time":2408.52971175,"data":"ball_per_identity 0.714993 0.081837   1426  32054 higher_is_more_anomalous 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":2408.529716899,"data":"baseline audit saved\n"}
+,{"stream_name":"stdout","time":2408.85398827,"data":"-- PROJECT A STAGE pa_00_baseline_audit.ipynb finished in 2s\n"}
+,{"stream_name":"stdout","time":2408.85480967,"data":"\n"}
+,{"stream_name":"stdout","time":2408.854830375,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":2408.854835072,"data":"PROJECT A STAGE  pa_01_relation_data.ipynb\n"}
+,{"stream_name":"stdout","time":2408.854838925,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":2409.279933759,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2409.279963503,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2409.27996889,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2409.279973154,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2409.486180915,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2409.486207383,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2409.486211567,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2409.486227009,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":2409.486230587,"data":"\n"}
+,{"stream_name":"stderr","time":2409.486233775,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":2409.486237136,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":2409.486240572,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":2409.48624388,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":2410.365928521,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":2410.365958323,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":2410.367411167,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":11236.093855378,"data":"observations: 113343\n"}
+,{"stream_name":"stdout","time":11236.09392323,"data":"relation_dest_counts rows: 632484\n"}
+,{"stream_name":"stdout","time":11236.093928275,"data":"relation_type_counts rows: 527399\n"}
+,{"stream_name":"stdout","time":11236.093931395,"data":"dest_category_counts rows: 292783\n"}
+,{"stream_name":"stdout","time":11236.093934325,"data":"dest_context stats: {'with_context': 15602856, 'total': 20700549}\n"}
+,{"stream_name":"stdout","time":11240.717522837,"data":"relation features saved\n"}
+,{"stream_name":"stdout","time":11241.845157777,"data":"-- PROJECT A STAGE pa_01_relation_data.ipynb finished in 8833s\n"}
+,{"stream_name":"stdout","time":11241.845184038,"data":"\n"}
+,{"stream_name":"stdout","time":11241.845189178,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":11241.845193642,"data":"PROJECT A STAGE  pa_02_relation_profiles.ipynb\n"}
+,{"stream_name":"stdout","time":11241.845199764,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":11242.27154661,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11242.27159243,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11242.27159875,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11242.27160405,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11242.4765121,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11242.476543817,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11242.476549437,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11242.476554239,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11242.476559037,"data":"\n"}
+,{"stream_name":"stderr","time":11242.477426667,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11242.47744565,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11242.477450353,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11242.477465222,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11243.350982031,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":11243.351014864,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":11243.352130231,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":11493.927215529,"data":"profiles for 99 identities\n"}
+,{"stream_name":"stdout","time":11493.9272553,"data":"level\n"}
+,{"stream_name":"stdout","time":11493.927263692,"data":"identity_relation    77\n"}
+,{"stream_name":"stdout","time":11493.927271192,"data":"global               40\n"}
+,{"stream_name":"stdout","time":11493.927287518,"data":"identity             14\n"}
+,{"stream_name":"stdout","time":11493.927294853,"data":"relation profiles saved\n"}
+,{"stream_name":"stdout","time":11494.441296087,"data":"-- PROJECT A STAGE pa_02_relation_profiles.ipynb finished in 253s\n"}
+,{"stream_name":"stdout","time":11494.442125638,"data":"\n"}
+,{"stream_name":"stdout","time":11494.442145407,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":11494.442150823,"data":"PROJECT A STAGE  pa_03_relation_scoring.ipynb\n"}
+,{"stream_name":"stdout","time":11494.442155592,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":11494.865079512,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11494.865111808,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11494.865117612,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11494.865122046,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11495.070772058,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11495.070804333,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11495.070810415,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11495.070815397,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":11495.070820615,"data":"\n"}
+,{"stream_name":"stderr","time":11495.073257338,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":11495.073270427,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":11495.073282163,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":11495.073287566,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11495.961229144,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":11495.961262769,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":11495.962427431,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12343.875184407,"data":"aggregation  mean_relation_score  max_relation_score\n"}
+,{"stream_name":"stdout","time":12343.875222049,"data":"       mean             0.579496            1.640881\n"}
+,{"stream_name":"stdout","time":12343.875239138,"data":"        max             0.578733            1.640373\n"}
+,{"stream_name":"stdout","time":12343.875243317,"data":"      top_k             0.579300            1.640873\n"}
+,{"stream_name":"stdout","time":12343.87524688,"data":"all relation scores finite\n"}
+,{"stream_name":"stdout","time":12343.875250585,"data":"relation scores saved\n"}
+,{"stream_name":"stdout","time":12344.390166347,"data":"-- PROJECT A STAGE pa_03_relation_scoring.ipynb finished in 850s\n"}
+,{"stream_name":"stdout","time":12344.390983198,"data":"\n"}
+,{"stream_name":"stdout","time":12344.391000601,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12344.39100558,"data":"PROJECT A STAGE  pa_04_score_fusion.ipynb\n"}
+,{"stream_name":"stdout","time":12344.391009476,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12344.807077532,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12344.807107587,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12344.807112424,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12344.80711609,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12345.009604311,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12345.009630633,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12345.009636057,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12345.009640008,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12345.009644134,"data":"\n"}
+,{"stream_name":"stderr","time":12345.01219402,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12345.012214523,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12345.012219412,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12345.012223165,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12345.891035382,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":12345.891080405,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":12345.892190772,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12346.712594006,"data":"lambda: 0.5 | from_validation: False\n"}
+,{"stream_name":"stdout","time":12346.712620163,"data":" lambda  recall_at_fpr\n"}
+,{"stream_name":"stdout","time":12346.712624343,"data":"    0.0            NaN\n"}
+,{"stream_name":"stdout","time":12346.712627766,"data":"    0.2            NaN\n"}
+,{"stream_name":"stdout","time":12346.712631203,"data":"    0.4            NaN\n"}
+,{"stream_name":"stdout","time":12346.712639696,"data":"    0.5            NaN\n"}
+,{"stream_name":"stdout","time":12346.712642929,"data":"    0.6            NaN\n"}
+,{"stream_name":"stdout","time":12346.712645148,"data":"    0.8            NaN\n"}
+,{"stream_name":"stdout","time":12346.712670874,"data":"    1.0            NaN\n"}
+,{"stream_name":"stdout","time":12346.712675946,"data":"ECDF references saved\n"}
+,{"stream_name":"stdout","time":12346.712679831,"data":"fusion config saved\n"}
+,{"stream_name":"stdout","time":12347.035353075,"data":"-- PROJECT A STAGE pa_04_score_fusion.ipynb finished in 3s\n"}
+,{"stream_name":"stdout","time":12347.036184933,"data":"\n"}
+,{"stream_name":"stdout","time":12347.036204883,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12347.036210234,"data":"PROJECT A STAGE  pa_05_project_a_calibration.ipynb\n"}
+,{"stream_name":"stdout","time":12347.036214075,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12347.4607022,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12347.460747007,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12347.46075275,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12347.460756271,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12347.664770826,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12347.664823363,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12347.664829958,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12347.664833842,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12347.664837698,"data":"\n"}
+,{"stream_name":"stderr","time":12347.665941729,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12347.665961494,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12347.665966055,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12347.665970095,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12348.555742926,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":12348.555785444,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":12348.557625993,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12349.735874071,"data":"calibration saved; pooled threshold: 0.8991680040543965\n"}
+,{"stream_name":"stdout","time":12350.060284188,"data":"-- PROJECT A STAGE pa_05_project_a_calibration.ipynb finished in 3s\n"}
+,{"stream_name":"stdout","time":12350.061251932,"data":"\n"}
+,{"stream_name":"stdout","time":12350.061300059,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12350.061306405,"data":"PROJECT A STAGE  pa_06_project_a_detection.ipynb\n"}
+,{"stream_name":"stdout","time":12350.06131041,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12350.482110099,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12350.482140715,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12350.482364028,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12350.48237577,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12350.687470368,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12350.687494661,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12350.687499527,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12350.687503093,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12350.687506733,"data":"\n"}
+,{"stream_name":"stderr","time":12350.687509825,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12350.687513243,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12350.687516588,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12350.687519953,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12351.615167161,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":12351.615199457,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":12351.615543882,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12609.168452512,"data":"final_prediction\n"}
+,{"stream_name":"stdout","time":12609.168487343,"data":"normal        48076\n"}
+,{"stream_name":"stdout","time":12609.168493157,"data":"suspicious     5337\n"}
+,{"stream_name":"stdout","time":12609.168497303,"data":"Project A predictions saved\n"}
+,{"stream_name":"stdout","time":12609.681146255,"data":"-- PROJECT A STAGE pa_06_project_a_detection.ipynb finished in 260s\n"}
+,{"stream_name":"stdout","time":12609.681979053,"data":"\n"}
+,{"stream_name":"stdout","time":12609.681998858,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12609.682004967,"data":"PROJECT A STAGE  pa_07_mimicry_evaluation.ipynb\n"}
+,{"stream_name":"stdout","time":12609.682009793,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12610.104670029,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12610.104703433,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12610.104709288,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12610.104713595,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12610.310487875,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12610.310515449,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12610.310523031,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12610.310530525,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12610.310537731,"data":"\n"}
+,{"stream_name":"stderr","time":12610.310557611,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12610.310561984,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12610.310566708,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12610.310570565,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12611.203450972,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":12611.203483275,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":12611.204327114,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12611.420956692,"data":"attacked nodes: 14 | observed observations: 14\n"}
+,{"stream_name":"stdout","time":12611.420980945,"data":"Project A flags on attacked nodes:\n"}
+,{"stream_name":"stdout","time":12611.420986001,"data":"final_prediction\n"}
+,{"stream_name":"stdout","time":12611.420989833,"data":"normal        12\n"}
+,{"stream_name":"stdout","time":12611.42099346,"data":"suspicious     2\n"}
+,{"stream_name":"stdout","time":12611.420997137,"data":"Project A evasion rate on attacked nodes: 0.8571\n"}
+,{"stream_name":"stdout","time":12611.421001034,"data":"mimicry evaluation saved\n"}
+,{"stream_name":"stdout","time":12611.748405872,"data":"-- PROJECT A STAGE pa_07_mimicry_evaluation.ipynb finished in 2s\n"}
+,{"stream_name":"stdout","time":12611.749559621,"data":"\n"}
+,{"stream_name":"stdout","time":12611.74957746,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12611.749581933,"data":"PROJECT A STAGE  pa_08_final_evaluation.ipynb\n"}
+,{"stream_name":"stdout","time":12611.749599758,"data":"========================================================================\n"}
+,{"stream_name":"stderr","time":12612.174938691,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12612.174973831,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12612.174977726,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12612.174980301,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12612.380691716,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12612.380721396,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12612.380726953,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12612.380731423,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":12612.380736211,"data":"\n"}
+,{"stream_name":"stderr","time":12612.380740137,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":12612.380744341,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":12612.380749097,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":12612.380752885,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":12613.257443361,"data":"repo root: /kaggle/working/hiws_repo/Major_project-arena-6a7fb821-major-project\n"}
+,{"stream_name":"stdout","time":12613.257477383,"data":"[setup] artifact root: /kaggle/working/hiws\n"}
+,{"stream_name":"stdout","time":12613.259246756,"data":"config hash: 291044c31f3a3b38\n"}
+,{"stream_name":"stdout","time":12614.1603907,"data":"               experiment  roc_auc   pr_auc   recall  precision       f1      fpr  recall_at_fpr  fpr_target  threshold worst_identity  worst_identity_fpr\n"}
+,{"stream_name":"stdout","time":12614.160415732,"data":"         E0_radius_lookup 0.714993 0.081837 0.117812   0.093178 0.104057 0.051008       0.117812        0.05   0.840606           devd            1.000000\n"}
+,{"stream_name":"stdout","time":12614.160420228,"data":"                E1_sphere 0.714993 0.081837 0.117812   0.093178 0.104057 0.051008       0.117812        0.05   0.840606           devd            1.000000\n"}
+,{"stream_name":"stdout","time":12614.160424212,"data":"             E2_ellipsoid      NaN      NaN      NaN        NaN      NaN      NaN            NaN        0.05        NaN                                NaN\n"}
+,{"stream_name":"stdout","time":12614.160427899,"data":"         E3_relation_only 0.579215 0.045534 0.000000   0.000000 0.000000 0.050197       0.000000        0.05   0.865465           lsof            0.960503\n"}
+,{"stream_name":"stdout","time":12614.160431514,"data":"    E4_embedding_relation      NaN      NaN      NaN        NaN      NaN      NaN            NaN        0.05        NaN                                NaN\n"}
+,{"stream_name":"stdout","time":12614.160435144,"data":"   E5_combined_calibrated 0.666262 0.059618 1.000000   0.043043 0.082533 0.989081       0.001403        0.05   0.050000      adjkerntz            1.000000\n"}
+,{"stream_name":"stdout","time":12614.160438714,"data":"E6_combined_soft_mismatch      NaN      NaN      NaN        NaN      NaN      NaN            NaN        0.05        NaN                                NaN\n"}
+,{"stream_name":"stdout","time":12614.160443123,"data":"Project A evaluation saved\n"}
+,{"stream_name":"stdout","time":12614.483691356,"data":"-- PROJECT A STAGE pa_08_final_evaluation.ipynb finished in 3s\n"}
+,{"stream_name":"stdout","time":12614.48549889,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12614.485519614,"data":"PROJECT A COMPLETE. Stages run: ['pa_00_baseline_audit.ipynb', 'pa_01_relation_data.ipynb', 'pa_02_relation_profiles.ipynb', 'pa_03_relation_scoring.ipynb', 'pa_04_score_fusion.ipynb', 'pa_05_project_a_calibration.ipynb', 'pa_06_project_a_detection.ipynb', 'pa_07_mimicry_evaluation.ipynb', 'pa_08_final_evaluation.ipynb']\n"}
+,{"stream_name":"stdout","time":12614.48552572,"data":"========================================================================\n"}
+,{"stream_name":"stdout","time":12614.485529182,"data":"\n"}
+,{"stream_name":"stdout","time":12614.48553266,"data":"Results under: /kaggle/working/hiws/results\n"}
+,{"stream_name":"stdout","time":12614.485537732,"data":"   ablation.csv\n"}
+,{"stream_name":"stdout","time":12614.48554105,"data":"   attack_defended_hiws.csv\n"}
+,{"stream_name":"stdout","time":12614.485546244,"data":"   attack_hiws.csv\n"}
+,{"stream_name":"stdout","time":12614.485549709,"data":"   baseline_audit.csv\n"}
+,{"stream_name":"stdout","time":12614.485553028,"data":"   baseline_hiws.csv\n"}
+,{"stream_name":"stdout","time":12614.485557067,"data":"   cross_seed_agreement.csv\n"}
+,{"stream_name":"stdout","time":12614.485560805,"data":"   mimicry_evaluation.csv\n"}
+,{"stream_name":"stdout","time":12614.48556437,"data":"   multiseed_aggregate.csv\n"}
+,{"stream_name":"stdout","time":12614.485567802,"data":"   per_identity_audit.csv\n"}
+,{"stream_name":"stdout","time":12614.485581472,"data":"   project_a_evaluation.csv\n"}
+,{"stream_name":"stdout","time":12614.48558516,"data":"   project_a_per_identity.csv\n"}
+,{"stream_name":"stdout","time":12614.4855884,"data":"   project_a_predictions.csv\n"}
+,{"stream_name":"stdout","time":12614.485591672,"data":"   relation_aggregation_ablation.csv\n"}
+,{"stream_name":"stdout","time":12614.485594956,"data":"   scores_ball_avg_seed42_test.csv\n"}
+,{"stream_name":"stdout","time":12614.485598261,"data":"   scores_ball_seed123_test.csv\n"}
+,{"stream_name":"stdout","time":12614.485601518,"data":"   scores_ball_seed42_test.csv\n"}
+,{"stream_name":"stdout","time":12614.485606581,"data":"   scores_ball_seed7_test.csv\n"}
+,{"stream_name":"stdout","time":12614.485614062,"data":"   scores_ellipsoid_seed42_test.csv\n"}
+,{"stream_name":"stdout","time":12614.485616402,"data":"   strict_checklist.csv\n"}
+,{"stream_name":"stdout","time":12614.485618636,"data":"   target_identities.csv\n"}
+,{"stream_name":"stdout","time":12614.953098725,"data":"REPORT_NUMBERS_SUMMARY.md written: /kaggle/working/hiws/results/REPORT_NUMBERS_SUMMARY.md\n"}
+,{"stream_name":"stdout","time":12615.145272895,"data":"manifest.json written: /kaggle/working/hiws/results/manifest.json\n"}
+,{"stream_name":"stdout","time":12615.145295224,"data":"\n"}
+,{"stream_name":"stdout","time":12615.14529973,"data":"V2 bundle contents (results/ + figures/ + REPORT_NUMBERS_SUMMARY.md + manifest.json) are ready to zip.\n"}
+,{"stream_name":"stderr","time":12617.982043029,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":12617.982088487,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":12618.144536418,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":12618.14456078,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":12618.940474212,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":12619.042320957,"data":"[NbConvertApp] Writing 78730 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":12621.538612927,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":12622.077126641,"data":"[NbConvertApp] Writing 385096 bytes to __results__.html\n"}
+]

@@ -1,0 +1,176 @@
+{
+  "environment": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cwd": "/kaggle/working",
+    "numpy": "2.1.3",
+    "pandas": "2.3.3",
+    "pyarrow": "23.0.1",
+    "scipy": "1.16.3",
+    "sklearn": "1.6.1",
+    "torch": "2.11.0+cu130",
+    "gensim": "4.4.0",
+    "cuda_available": true,
+    "gpu": [
+      "Tesla T4",
+      "Tesla T4"
+    ]
+  },
+  "dataset_root": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3",
+  "groups": {
+    "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official-2.json": [
+      {
+        "path": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official-2.json/ta1-cadets-e3-official-2.json",
+        "bytes": 4299097329,
+        "gib": 4.004,
+        "first_char": "{",
+        "head": "{\"datum\":{\"com.bbn.tc.schema.avro.cdm18.Host\":{\"uuid\":\"83C8ED1F-5045-DBCD-B39F-918F0DF4F851\",\"hostName\":\"ta1-cadets\",\"hostIdentifiers\":[],\"osDetails\":\"FreeBSD 1",
+        "tail": "3c8ed1f-5045-dbcd-b39f-918f0df4f851\",\"ret_fd1\":\"2\",\"return_value\":\"2\",\"exec\":\"imapd\",\"ppid\":\"991\"}}}},\"CDMVersion\":\"18\",\"source\":\"SOURCE_FREEBSD_DTRACE_CADETS\"}",
+        "ends_with_newline": false,
+        "first_line_keys": [
+          "datum",
+          "CDMVersion",
+          "source"
+        ]
+      },
+      {
+        "path": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official-2.json/ta1-cadets-e3-official-2.json.1",
+        "bytes": 2972926779,
+        "gib": 2.769,
+        "first_char": "{",
+        "head": "{\"datum\":{\"com.bbn.tc.schema.avro.cdm18.Event\":{\"uuid\":\"13F5FA43-DE97-551E-B680-165C6AB73513\",\"sequence\":{\"long\":4624270},\"type\":\"EVENT_READ\",\"threadId\":{\"int\":",
+        "tail": "1f-5045-dbcd-b39f-918f0df4f851\",\"partial_path\":\"/dev/tty\",\"fd\":\"1\",\"exec\":\"alpine\",\"ppid\":\"44593\"}}}},\"CDMVersion\":\"18\",\"source\":\"SOURCE_FREEBSD_DTRACE_CADETS\"}",
+        "ends_with_newline": false,
+        "first_line_keys": [
+          "datum",
+          "CDMVersion",
+          "source"
+        ]
+      }
+    ],
+    "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json": [
+      {
+        "path": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json/ta1-cadets-e3-official.json",
+        "bytes": 4306148302,
+        "gib": 4.01,
+        "first_char": "{",
+        "head": "{\"datum\":{\"com.bbn.tc.schema.avro.cdm18.Host\":{\"uuid\":\"83C8ED1F-5045-DBCD-B39F-918F0DF4F851\",\"hostName\":\"ta1-cadets\",\"hostIdentifiers\":[],\"osDetails\":\"FreeBSD 1",
+        "tail": ":\"83c8ed1f-5045-dbcd-b39f-918f0df4f851\",\"return_value\":\"2\",\"fd\":\"3\",\"exec\":\"python2.7\",\"ppid\":\"1\"}}}},\"CDMVersion\":\"18\",\"source\":\"SOURCE_FREEBSD_DTRACE_CADETS\"}",
+        "ends_with_newline": false,
+        "first_line_keys": [
+          "datum",
+          "CDMVersion",
+          "source"
+        ]
+      },
+      {
+        "path": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json/ta1-cadets-e3-official.json.1",
+        "bytes": 4304669199,
+        "gib": 4.009,
+        "first_char": "{",
+        "head": "{\"datum\":{\"com.bbn.tc.schema.avro.cdm18.Event\":{\"uuid\":\"08DB617B-6100-51F3-9742-902710EDCA7D\",\"sequence\":{\"long\":4600591},\"type\":\"EVENT_FCNTL\",\"threadId\":{\"int\"",
+        "tail": ":\"83c8ed1f-5045-dbcd-b39f-918f0df4f851\",\"return_value\":\"2\",\"fd\":\"3\",\"exec\":\"python2.7\",\"ppid\":\"1\"}}}},\"CDMVersion\":\"18\",\"source\":\"SOURCE_FREEBSD_DTRACE_CADETS\"}",
+        "ends_with_newline": false,
+        "first_line_keys": [
+          "datum",
+          "CDMVersion",
+          "source"
+        ]
+      },
+      {
+        "path": "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json/ta1-cadets-e3-official.json.2",
+        "bytes": 3395907118,
+        "gib": 3.163,
+        "first_char": "{",
+        "head": "{\"datum\":{\"com.bbn.tc.schema.avro.cdm18.Event\":{\"uuid\":\"DDA5EF83-6ADE-5DF6-9373-8401FA4A4BCC\",\"sequence\":{\"long\":9253178},\"type\":\"EVENT_FCNTL\",\"threadId\":{\"int\"",
+        "tail": "ed1f-5045-dbcd-b39f-918f0df4f851\",\"partial_path\":\"/dev/tty\",\"fd\":\"2\",\"exec\":\"bash\",\"ppid\":\"77380\"}}}},\"CDMVersion\":\"18\",\"source\":\"SOURCE_FREEBSD_DTRACE_CADETS\"}",
+        "ends_with_newline": false,
+        "first_line_keys": [
+          "datum",
+          "CDMVersion",
+          "source"
+        ]
+      }
+    ]
+  },
+  "total_gib": 17.955,
+  "structure": {
+    "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official-2.json": {
+      "records": 20000,
+      "bad": 0,
+      "record_types": {
+        "Event": 18568,
+        "FileObject": 1118,
+        "Subject": 133,
+        "SrcSinkObject": 70,
+        "NetFlowObject": 65,
+        "UnnamedPipeObject": 35,
+        "Principal": 10,
+        "Host": 1
+      },
+      "event_types": {
+        "EVENT_READ": 5850,
+        "EVENT_CLOSE": 2609,
+        "EVENT_MMAP": 2574,
+        "EVENT_FCNTL": 1830,
+        "EVENT_LSEEK": 1789,
+        "EVENT_OPEN": 1655,
+        "EVENT_WRITE": 913,
+        "EVENT_CREATE_OBJECT": 416,
+        "EVENT_CHANGE_PRINCIPAL": 131,
+        "EVENT_FORK": 113,
+        "EVENT_MODIFY_PROCESS": 108,
+        "EVENT_EXECUTE": 101,
+        "EVENT_EXIT": 98,
+        "EVENT_SENDTO": 76,
+        "EVENT_RECVFROM": 70,
+        "EVENT_CONNECT": 59,
+        "EVENT_MODIFY_FILE_ATTRIBUTES": 44,
+        "EVENT_UNLINK": 25,
+        "EVENT_ACCEPT": 23,
+        "EVENT_ADD_OBJECT_ATTRIBUTE": 22
+      },
+      "ts_min_ns": 1523478987898404334,
+      "ts_max_ns": 1523479360667906890
+    },
+    "/kaggle/input/datasets/vasavigneswar/provagent-cadets-e3/ta1-cadets-e3-official.json": {
+      "records": 20000,
+      "bad": 0,
+      "record_types": {
+        "Event": 18200,
+        "FileObject": 1540,
+        "Subject": 159,
+        "SrcSinkObject": 46,
+        "NetFlowObject": 25,
+        "UnnamedPipeObject": 23,
+        "Principal": 6,
+        "Host": 1
+      },
+      "event_types": {
+        "EVENT_READ": 4651,
+        "EVENT_CLOSE": 2820,
+        "EVENT_FCNTL": 2809,
+        "EVENT_MMAP": 2676,
+        "EVENT_LSEEK": 2264,
+        "EVENT_OPEN": 1303,
+        "EVENT_CREATE_OBJECT": 689,
+        "EVENT_WRITE": 349,
+        "EVENT_EXIT": 144,
+        "EVENT_FORK": 141,
+        "EVENT_EXECUTE": 141,
+        "EVENT_CHANGE_PRINCIPAL": 66,
+        "EVENT_MODIFY_PROCESS": 38,
+        "EVENT_CONNECT": 30,
+        "EVENT_SENDTO": 21,
+        "EVENT_RECVFROM": 20,
+        "EVENT_ACCEPT": 14,
+        "EVENT_ADD_OBJECT_ATTRIBUTE": 9,
+        "EVENT_RENAME": 7,
+        "EVENT_LOGIN": 3
+      },
+      "ts_min_ns": 1522706861813350340,
+      "ts_max_ns": 1522707526813342096
+    }
+  },
+  "elapsed_s": 25.4
+}
