@@ -269,7 +269,7 @@ PA_MIN_IDENTITY_SUPPORT = 30
 #: Minimum benign observations for the global relation-profile fallback.
 PA_MIN_GLOBAL_SUPPORT = 50
 #: Categorical smoothing (add-alpha) for P(category | identity, relation).
-PA_SMOOTHING_ALPHA = 1.0
+PA_SMOOTHING_ALPHA = 0.1
 #: Robust scale factor: MAD * 1.4826 approximates the standard deviation for normal data.
 PA_MAD_SCALE = 1.4826
 #: Epsilon added to the MAD denominator so a constant feature does not divide by zero.
@@ -293,10 +293,10 @@ PA_MIN_CAL_SAMPLES = MIN_CAL_SAMPLES
 PA_INTEREVENT_GAP_CAP_NS = 10**12
 #: Weights for the four relation-evidence components in S_rel.  Equal by default; the aggregation
 #: strategy (mean/max/top-k) is the primary ablation, these weights can be tuned on validation.
-PA_BETA_NUMERIC = 1.0
-PA_BETA_CATEGORICAL = 1.0
-PA_BETA_NOVELTY = 1.0
-PA_BETA_TEMPORAL = 1.0
+PA_BETA_NUMERIC = 0.5
+PA_BETA_CATEGORICAL = 2.0
+PA_BETA_NOVELTY = 0.5
+PA_BETA_TEMPORAL = 0.5
 
 # --------------------------------------------------------------------------------------
 # Evaluation and gates (AGENT_INSTRUCTIONS 2.4, 3, 7)
