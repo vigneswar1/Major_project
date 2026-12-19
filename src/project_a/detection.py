@@ -40,13 +40,15 @@ class ProjectADetector:
     fusion_lambda: float = config.PA_FUSION_LAMBDA_DEFAULT
     emb_reference: np.ndarray | None = None
     rel_reference: np.ndarray | None = None
+    rel_direction: int = 1
     calibration: dict | None = None
     aggregation: str = "top_k"
 
     def combined_scores(self, embeddings, identities, relation_score) -> np.ndarray:
         emb_score = np.asarray(self.embedding_scorer(embeddings, identities), dtype=np.float64)
         return fuse_scores(emb_score, relation_score, self.fusion_lambda,
-                           self.emb_reference, self.rel_reference)
+                           self.emb_reference, self.rel_reference,
+                           rel_direction=self.rel_direction)
 
     def score(self, embeddings, identities, features, relation_type_counts,
               dest_category_counts, relation_score=None,
@@ -77,7 +79,8 @@ class ProjectADetector:
 
         emb_score = np.asarray(self.embedding_scorer(embeddings, identities), dtype=np.float64)
         combined = fuse_scores(emb_score, relation_score, self.fusion_lambda,
-                               self.emb_reference, self.rel_reference)
+                               self.emb_reference, self.rel_reference,
+                               rel_direction=self.rel_direction)
 
         if self.calibration is None:
             p_value = np.ones(n, dtype=np.float64)
