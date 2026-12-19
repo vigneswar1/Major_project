@@ -147,7 +147,8 @@ def _categorical_surprise(pairs: list[tuple[str, str]], profile, identity: str
 def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
                    dest_category_counts: pd.DataFrame, profile, identities,
                    aggregation: str = "top_k",
-                   relation_dest_counts: pd.DataFrame | None = None) -> dict:
+                   relation_dest_counts: pd.DataFrame | None = None,
+                   train_mask: np.ndarray | None = None) -> dict:
     """Score every observation's relation anomaly.
 
     Returns a dict aligned to ``features`` with ``relation_score``, ``relation_support``,
@@ -158,6 +159,13 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
 
     **Phase 1:** if ``relation_dest_counts`` is provided, categorical surprise uses the actual
     observed (relation, destination) pairs from the joint table, not a Cartesian product.
+
+    **Phase 6 (normalisation fix):** ``train_mask`` selects the benign-training observations whose
+    raw component scores define the min-max normalisation reference.  Without it, the full
+    observation set (including test attacks) is used as its own reference, which compresses
+    attack scores into the same [0, 1] range as benign scores and destroys the anomaly signal.
+    When ``train_mask`` is provided, normalisation uses only the benign-training distribution,
+    so observations that deviate far from benign behaviour receive high normalised scores.
     """
     ids = np.asarray(identities, dtype=object)
     n = len(features)
@@ -237,13 +245,20 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         out["unusual_destination_category"][i] = unusual_cat
 
     # --- normalise each component to [0, 1] using the benign-training distribution --------
-    # The profile stores global medians/MADs; we use the training-distribution min/max as the
-    # normalisation reference.  For a production run this would be computed from the training
-    # cohort's component scores.  Here we use the global numeric stats as a proxy.
-    s_numeric_norm = _minmax_normalize(s_numeric_raw, s_numeric_raw)
-    s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw)
-    s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw)
-    s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw)
+    # Phase 6 fix: normalise against the benign-training component distribution (selected by
+    # ``train_mask``), NOT the full observation set.  Using the full set as its own reference
+    # compresses attack scores into the same [0, 1] range as benign scores, destroying the
+    # anomaly signal and producing worse-than-random AUC.  With the training reference, an
+    # observation that deviates far from benign behaviour receives a high normalised score.
+    if train_mask is not None:
+        tr_mask = np.asarray(train_mask, dtype=bool)[:n]
+    else:
+        tr_mask = np.ones(n, dtype=bool)
+
+    s_numeric_norm = _minmax_normalize(s_numeric_raw, s_numeric_raw[tr_mask])
+    s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw[tr_mask])
+    s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw[tr_mask])
+    s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw[tr_mask])
 
     for i in range(n):
         identity = str(ids[i])

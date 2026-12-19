@@ -50,7 +50,7 @@ class ProjectADetector:
 
     def score(self, embeddings, identities, features, relation_type_counts,
               dest_category_counts, relation_score=None,
-              relation_dest_counts=None) -> pd.DataFrame:
+              relation_dest_counts=None, train_mask=None) -> pd.DataFrame:
         """Score a cohort end to end and return the explainable prediction frame.
 
         **Phase 5 fix:** ``rel`` (the relation explanation dict) is always defined.  When
@@ -64,7 +64,8 @@ class ProjectADetector:
         if relation_score is None:
             rel = score_relation(features, relation_type_counts, dest_category_counts,
                                  self.relation_profile, ids, aggregation=self.aggregation,
-                                 relation_dest_counts=relation_dest_counts)
+                                 relation_dest_counts=relation_dest_counts,
+                                 train_mask=train_mask)
             relation_score = rel["relation_score"]
         else:
             relation_score = np.asarray(relation_score, dtype=np.float64)
