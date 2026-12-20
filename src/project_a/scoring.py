@@ -128,7 +128,12 @@ def _minmax_normalize(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
 
 def _categorical_surprise(pairs: list[tuple[str, str]], profile, identity: str
                           ) -> tuple[float, str, str]:
-    """Mean surprise over (relation_type, category) pairs, plus the strongest pair."""
+    """Mean surprise over (relation_type, dest_context) pairs, plus the strongest pair.
+
+    The pairs carry the finer-grained **destination context** (path family / service name)
+    rather than the coarse category.  The profile stores P(dest_context | identity, relation)
+    so the surprise measures how unusual the specific path family or service is.
+    """
     if not pairs:
         return 0.0, "", ""
     surprises = []
@@ -191,10 +196,13 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
     # pre-index the categorical counts by obs_idx
     rel_by_obs: dict[int, list[tuple[str, str]]] = {}
     if relation_dest_counts is not None and len(relation_dest_counts):
-        # Phase 1: use the actual observed (relation, dest) pairs from the joint table.
+        # Phase 1: use the actual observed (relation, dest_context) pairs from the joint table.
+        # dest_context carries the finer-grained path family / service name which is far more
+        # discriminative than the coarse dest_category.
+        ctx_col = "dest_context" if "dest_context" in relation_dest_counts.columns else "dest_category"
         for _, row in relation_dest_counts.iterrows():
             rel_by_obs.setdefault(int(row["obs_idx"]), []).append(
-                (str(row["relation_type"]), str(row["dest_category"])))
+                (str(row["relation_type"]), str(row[ctx_col])))
     elif len(relation_type_counts):
         cat_by_obs: dict[int, list[str]] = {}
         if len(dest_category_counts):
@@ -294,9 +302,10 @@ def _build_pairs_from_counts(rel_counts: pd.DataFrame, cat_counts: pd.DataFrame,
     if joint is not None and len(joint):
         sub = joint[joint["obs_idx"] == obs_idx]
         if len(sub):
+            ctx_col = "dest_context" if "dest_context" in joint.columns else "dest_category"
             pairs = []
             for _, row in sub.iterrows():
-                pairs.append((str(row["relation_type"]), str(row["dest_category"])))
+                pairs.append((str(row["relation_type"]), str(row[ctx_col])))
             return pairs
 
     # Fallback: Cartesian product of observed relation types and dest categories for this obs.

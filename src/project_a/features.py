@@ -237,7 +237,7 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
         key_to_row.setdefault(int(k), row)
 
     features = np.zeros((len(observations), len(NUMERIC_FEATURES)), dtype=np.float64)
-    joint_rows: list[tuple[int, str, str, str, int]] = []
+    joint_rows: list[tuple[int, str, str, str, str, int]] = []
     trans_rows: list[tuple[int, str, str, int]] = []
     n_ctx_with_context = 0
     n_ctx_total = 0
@@ -272,13 +272,17 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
         identity = str(obs_identity[row])
 
         # --- joint relation–destination counts (Phase 1: no Cartesian product) -------------
-        # Each row is an actual (relation_type, dest_category) pair observed in the graph.
-        pair_counts: dict[tuple[str, str], int] = {}
-        for rel, cat in zip(g_rel, g_cat):
-            pair_counts[(rel, cat)] = pair_counts.get((rel, cat), 0) + 1
-        for (rel, cat), cnt in pair_counts.items():
-            joint_rows.append((row, identity, rel, cat, cnt))
-
+        # Each row is an actual (relation_type, dest_category, dest_context) triple observed
+        # in the graph. dest_context carries the finer-grained path family or service name
+        # (e.g. /etc, /var/www, net:80) which is far more discriminative than the coarse
+        # dest_category alone — attacks that mimic coarse categories cannot replicate
+        # the exact path families or service names.
+        pair_counts: dict[tuple[str, str, str], int] = {}
+        for rel, cat, ctx in zip(g_rel, g_cat, g_ctx):
+            ctx_str = ctx if ctx is not None else "unknown"
+            pair_counts[(rel, cat, ctx_str)] = pair_counts.get((rel, cat, ctx_str), 0) + 1
+        for (rel, cat, ctx_str), cnt in pair_counts.items():
+            joint_rows.append((row, identity, rel, cat, ctx_str, cnt))
         # track destination context coverage
         for ctx in g_ctx:
             n_ctx_total += 1
@@ -329,7 +333,7 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
 
     feature_frame = pd.DataFrame(features, columns=list(NUMERIC_FEATURES), index=observations.index)
     joint_frame = pd.DataFrame(joint_rows, columns=["obs_idx", "identity", "relation_type",
-                                                     "dest_category", "count"])
+                                                     "dest_category", "dest_context", "count"])
     # Backward-compatible derived tables (summed from the joint table)
     rel_frame = (joint_frame.groupby(["obs_idx", "identity", "relation_type"], as_index=False)["count"].sum()
                  if len(joint_frame) else pd.DataFrame(columns=["obs_idx", "identity", "relation_type", "count"]))
@@ -352,7 +356,7 @@ def _empty_output(observations: pd.DataFrame) -> dict:
     return {
         "features": empty_features,
         "relation_dest_counts": pd.DataFrame(
-            columns=["obs_idx", "identity", "relation_type", "dest_category", "count"]),
+            columns=["obs_idx", "identity", "relation_type", "dest_category", "dest_context", "count"]),
         "relation_type_counts": pd.DataFrame(columns=["obs_idx", "identity", "relation_type", "count"]),
         "dest_category_counts": pd.DataFrame(columns=["obs_idx", "identity", "dest_category", "count"]),
         "transition_counts": pd.DataFrame(columns=["obs_idx", "identity", "transition", "count"]),

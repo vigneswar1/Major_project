@@ -94,12 +94,21 @@ def _smoothed_categorical(cell_counts: dict, prior: dict, n_cell: int,
 
 def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
                           dest_category_counts: pd.DataFrame, transition_counts: pd.DataFrame,
-                          identities, train_mask: np.ndarray | None = None) -> RelationProfile:
+                          identities, train_mask: np.ndarray | None = None,
+                          relation_dest_counts: pd.DataFrame | None = None) -> RelationProfile:
     """Fit the benign relation profiles from the training (reference) observation data.
 
     ``features`` is the numeric feature frame (index aligned to observations); the count frames
     carry ``obs_idx, identity, ...`` columns.  ``identities`` is the per-observation identity
     array (used to group numeric statistics).
+
+    **Phase 8 (dest_context profiles):** when ``relation_dest_counts`` is provided (with a
+    ``dest_context`` column), the categorical profiles are built over the **destination context**
+    (path family / service name, e.g. ``/etc``, ``/var/www``, ``net:80``) instead of the coarse
+    ``dest_category``.  This is far more discriminative: attacks that mimic coarse categories
+    (file, net, proc) often cannot replicate the exact path families or service names.  The
+    coarse ``dest_category`` tables are still accepted for backward compatibility but the context
+    table is preferred when available.
 
     **Phase 2 fix:** ``train_mask`` restricts all profile construction to **benign training
     observations only**.  Every relation table (numeric features, categorical counts, transitions)
@@ -131,6 +140,9 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
             dcc = dcc[dcc["obs_idx"].isin(np.flatnonzero(train_mask))]
         if len(tcc):
             tcc = tcc[tcc["obs_idx"].isin(np.flatnonzero(train_mask))]
+        if relation_dest_counts is not None and len(relation_dest_counts):
+            relation_dest_counts = relation_dest_counts[
+                relation_dest_counts["obs_idx"].isin(np.flatnonzero(train_mask))]
     else:
         feats = features
         ids_train = ids
@@ -155,16 +167,20 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
         profile.numeric_mad[str(identity)] = {
             f: _mad(sub[:, j]) for j, f in enumerate(NUMERIC_FEATURES)}
 
-    # --- relation-marginal prior P(category | relation_type) ------------------------------
+    # --- relation-marginal prior P(dest_context | relation_type) -------------------------
+    # Prefer dest_context (finer-grained) over dest_category when the joint table is available.
     prior: dict[str, dict[str, float]] = {}
-    if len(dcc):
-        dc = dcc.copy()
+    cat_col = "dest_context" if (relation_dest_counts is not None and len(relation_dest_counts)
+                                 and "dest_context" in relation_dest_counts.columns) else "dest_category"
+    cat_source = relation_dest_counts if cat_col == "dest_context" else dcc
+    if len(cat_source):
+        dc = cat_source.copy()
         # merge relation type via the relation_type_counts on the same obs_idx
         rel_lookup = (rtc.drop_duplicates("obs_idx")
                       .set_index("obs_idx")["relation_type"].to_dict()) if len(rtc) else {}
         dc["relation_type"] = dc["obs_idx"].map(rel_lookup).fillna("OTHER")
         for relation_type, group in dc.groupby("relation_type"):
-            counts = group.groupby("dest_category")["count"].sum()
+            counts = group.groupby(cat_col)["count"].sum()
             total = counts.sum()
             if total > 0:
                 prior[str(relation_type)] = {str(k): float(v) / float(total)
@@ -179,17 +195,20 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
         for _, row in rtc.iterrows():
             key = (str(row["identity"]), str(row["relation_type"]))
             rel_cell_n[key] = rel_cell_n.get(key, 0) + 1
-    # destination category counts per (identity, relation) cell
+    # destination context counts per (identity, relation) cell
+    # Prefer dest_context (finer-grained) over dest_category when available.
     cell_cat_counts: dict[tuple, dict] = {}
-    if len(dcc):
+    cat_source2 = relation_dest_counts if (relation_dest_counts is not None and len(relation_dest_counts)
+                                           and "dest_context" in relation_dest_counts.columns) else dcc
+    if len(cat_source2):
         rel_lookup = (rtc.drop_duplicates("obs_idx")
                       .set_index("obs_idx")["relation_type"].to_dict()) if len(rtc) else {}
-        for _, row in dcc.iterrows():
+        for _, row in cat_source2.iterrows():
             rel_type = str(rel_lookup.get(int(row["obs_idx"]), "OTHER"))
             key = (str(row["identity"]), rel_type)
             cell_cat_counts.setdefault(key, {})
-            cell_cat_counts[key][str(row["dest_category"])] = \
-                cell_cat_counts[key].get(str(row["dest_category"]), 0) + int(row["count"])
+            cell_cat_counts[key][str(row[cat_col])] = \
+                cell_cat_counts[key].get(str(row[cat_col]), 0) + int(row["count"])
 
     identity_total_n: dict[str, int] = {}
     for (identity, _relation), n in rel_cell_n.items():
@@ -211,16 +230,16 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
             level = "insufficient"
         profile.support[(identity, relation_type)] = level
 
-    # --- identity-level categorical fallback (P(category | identity)) ----------------------
-    if len(dcc):
-        for identity, group in dcc.groupby("identity"):
-            counts = group.groupby("dest_category")["count"].sum()
+    # --- identity-level categorical fallback (P(dest_context | identity)) ------------------
+    if len(cat_source2):
+        for identity, group in cat_source2.groupby("identity"):
+            counts = group.groupby(cat_col)["count"].sum()
             profile.categorical_identity_prob[str(identity)] = _smoothed_categorical(
                 {str(k): int(v) for k, v in counts.items()}, {}, int(counts.sum()), alpha)
 
-    # --- global categorical fallback ----------------------------------------------------
-    if len(dcc):
-        counts = dcc.groupby("dest_category")["count"].sum()
+    # --- global categorical fallback ------------------------------------------------------
+    if len(cat_source2):
+        counts = cat_source2.groupby(cat_col)["count"].sum()
         profile.categorical_global_prob = _smoothed_categorical(
             {str(k): int(v) for k, v in counts.items()}, {}, int(counts.sum()), alpha)
 
