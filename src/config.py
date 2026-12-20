@@ -68,7 +68,7 @@ ALL_OUTPUT_DIRS = (
 # --------------------------------------------------------------------------------------
 DATASET_DIR_NAME = "provagent-cadets-e3"
 DATASET_ROOT_CANDIDATES = (
-    KAGGLE_INPUT / "datasets" / "vasavigneswar" / DATASET_DIR_NAME,
+    KAGGLE_INPUT / "datasets" / "vigneshvasa" / DATASET_DIR_NAME,
     KAGGLE_INPUT / DATASET_DIR_NAME,
     KAGGLE_INPUT / "datasets" / DATASET_DIR_NAME,
 )

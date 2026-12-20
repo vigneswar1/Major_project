@@ -2,7 +2,7 @@ name: Kaggle Runner
 
 # Bare workflow_dispatch (NO inputs) - proven to dispatch on this repo.
 # Inputs-block workflows are stuck in GitHub's dispatch cache (HTTP 422),
-# so the Kaggle token and TTL come from GitHub secrets (KAGLE_API_TOKEN)
+# so the Kaggle token and TTL come from GitHub secrets (KAGLE_API_TOKEN1)
 # and repo variables (TTL_MINUTES) rather than dispatch inputs. The API
 # credential is stored as a GitHub secret, never in the workflow file or
 # repository.
@@ -35,9 +35,9 @@ jobs:
           mkdir -p ~/.kaggle
           # Kaggle API token comes from the KAGGLE_API_TOKEN repo variable.
           # Never store a token in the workflow file or repository.
-          TOKEN="${{ vars.KAGLE_API_TOKEN }}"
+          TOKEN="${{ vars.KAGLE_API_TOKEN1 }}"
           if [ -z "$TOKEN" ]; then
-            echo "::error::KAGLE_API_TOKEN repo variable is not set"
+            echo "::error::KAGLE_API_TOKEN1 repo variable is not set"
             exit 1
           fi
           printf '%s' "$TOKEN" > ~/.kaggle/access_token
@@ -58,7 +58,7 @@ jobs:
           tar -czf "$DS/hiws_repo.tar.gz" src notebooks
           cat > "$DS/dataset-metadata.json" << 'EOF'
           {
-            "id": "vasavigneswar/hiws-repo-v3",
+            "id": "vigneshvasa/hiws-repo-v3",
             "title": "HIWS Repo v2",
             "description": "Source code for the HIWS pipeline (src/ + notebooks/), bundled as hiws_repo.tar.gz. Attached to the hiws-pipeline kernel; the notebook extracts this into the working directory at runtime.",
             "licenses": [{"name": "CC0-1.0"}]
@@ -111,7 +111,7 @@ jobs:
           cp notebooks/00_run_all.ipynb "$KERNELS/"
           cat > "$KERNELS/kernel-metadata.json" << 'EOF'
           {
-            "id": "vasavigneswar/hiws-pipeline",
+            "id": "vigneshvasa/hiws-pipeline",
             "title": "HIWS Pipeline",
             "code_file": "00_run_all.ipynb",
             "language": "python",
@@ -119,7 +119,7 @@ jobs:
             "is_private": false,
             "enable_gpu": true,
             "enable_internet": true,
-            "dataset_sources": ["vasavigneswar/provagent-cadets-e3", "vasavigneswar/hiws-repo-v3"],
+            "dataset_sources": ["vigneshvasa/provagent-cadets-e3", "vigneshvasa/hiws-repo-v3"],
             "machine_shape": "NvidiaTeslaT4"
           }
           EOF
@@ -176,7 +176,7 @@ jobs:
             echo "Pushed kernel as: $REF"
           else
             USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
-            USERNAME=${USERNAME:-vasavigneswar}
+            USERNAME=${USERNAME:-vigneshvasa}
             echo "KERNEL_REF=${USERNAME}/hiws-pipeline" >> "$GITHUB_OUTPUT"
             echo "Could not parse ref from push output; using ${USERNAME}/hiws-pipeline"
           fi
