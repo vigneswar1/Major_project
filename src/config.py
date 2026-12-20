@@ -282,7 +282,7 @@ PA_TOP_K = 3
 PA_FUSION_LAMBDAS = (0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0)
 #: Default (predefined) fusion weight.  Used when no labelled validation set is available, so
 #: the weight is never tuned on the final test attacks.
-PA_FUSION_LAMBDA_DEFAULT = 0.5
+PA_FUSION_LAMBDA_DEFAULT = 0.85
 #: Recall-at-this-FPR is the primary success measure for fusion-weight selection.
 PA_FPR_TARGET = 0.05
 #: Calibration alpha for the Project A combined score (same nominal as the HIWS defence).
