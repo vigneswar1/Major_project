@@ -128,11 +128,11 @@ def _minmax_normalize(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
 
 def _categorical_surprise(pairs: list[tuple[str, str]], profile, identity: str
                           ) -> tuple[float, str, str]:
-    """Mean surprise over (relation_type, dest_context) pairs, plus the strongest pair.
+    """Mean surprise over (relation_type, dest_category) pairs, plus the strongest pair.
 
-    The pairs carry the finer-grained **destination context** (path family / service name)
-    rather than the coarse category.  The profile stores P(dest_context | identity, relation)
-    so the surprise measures how unusual the specific path family or service is.
+    The pairs carry the coarse **destination category** (proc, file, net, etc.).
+    The profile stores P(dest_category | identity, relation) so the surprise measures
+    how unusual the specific destination category is for that identity and relation.
     """
     if not pairs:
         return 0.0, "", ""
@@ -183,6 +183,7 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         "s_categorical": np.zeros(n, dtype=np.float64),
         "s_novelty": np.zeros(n, dtype=np.float64),
         "s_temporal": np.zeros(n, dtype=np.float64),
+        "s_divergence": np.zeros(n, dtype=np.float64),
     }
     if n == 0:
         return out
@@ -199,7 +200,7 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         # Phase 1: use the actual observed (relation, dest_context) pairs from the joint table.
         # dest_context carries the finer-grained path family / service name which is far more
         # discriminative than the coarse dest_category.
-        ctx_col = "dest_context" if "dest_context" in relation_dest_counts.columns else "dest_category"
+        ctx_col = "dest_category"
         for _, row in relation_dest_counts.iterrows():
             rel_by_obs.setdefault(int(row["obs_idx"]), []).append(
                 (str(row["relation_type"]), str(row[ctx_col])))
@@ -252,6 +253,70 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         out["unusual_relation_type"][i] = unusual_rel
         out["unusual_destination_category"][i] = unusual_cat
 
+    # --- per-identity distribution divergence (KL divergence) ---------------------------
+    # For each identity, aggregate the relation-destination distribution over ALL its
+    # observations and measure KL divergence against the benign profile's expected
+    # distribution.  This captures bulk relation changes that per-observation surprise
+    # misses: an attack that adds many benign-looking edges shifts the identity's overall
+    # distribution even when each individual edge looks plausible.
+    s_divergence_raw = np.zeros(n, dtype=np.float64)
+
+    # Build per-identity observed (relation, dest_category) count distributions
+    identity_obs_counts: dict[str, dict[tuple[str, str], int]] = {}
+    for i in range(n):
+        identity = str(ids[i])
+        pairs = rel_by_obs.get(i, [])
+        bucket = identity_obs_counts.setdefault(identity, {})
+        for rel, cat in pairs:
+            key = (rel, cat)
+            bucket[key] = bucket.get(key, 0) + 1
+
+    # Build per-identity expected distributions from the benign profile
+    # Expected P(relation, dest | identity) = P(relation | identity) * P(dest | identity, relation)
+    # We approximate P(relation | identity) from the profile's relation_prior weighted by
+    # identity-level support, and P(dest | identity, relation) from the categorical profile.
+    for identity in identity_obs_counts:
+        obs_counts = identity_obs_counts[identity]
+        total_obs = sum(obs_counts.values())
+        if total_obs == 0:
+            continue
+
+        # Build the expected distribution over (relation, dest) pairs
+        expected: dict[tuple[str, str], float] = {}
+        # Get all relation types this identity has in the profile
+        rel_types_for_id = set()
+        for (id_name, rel_type) in profile.categorical_prob.keys():
+            if id_name == identity:
+                rel_types_for_id.add(rel_type)
+        # Also include global relations
+        rel_types_for_id |= set(profile.relation_prior.keys())
+
+        for rel_type in rel_types_for_id:
+            prob_map = profile.categorical_prob_for(identity, rel_type)
+            for cat, p in prob_map.items():
+                expected[(rel_type, cat)] = expected.get((rel_type, cat), 0.0) + p
+
+        total_exp = sum(expected.values())
+        if total_exp <= 0:
+            continue
+
+        # Normalise expected
+        for key in expected:
+            expected[key] /= total_exp
+
+        # Compute KL divergence: KL(observed || expected)
+        kl = 0.0
+        for key, obs_count in obs_counts.items():
+            p_obs = obs_count / total_obs
+            p_exp = expected.get(key, 1e-9)
+            p_exp = max(p_exp, 1e-9)
+            kl += p_obs * np.log(p_obs / p_exp)
+
+        # Assign the identity's KL divergence to all its observations
+        for i in range(n):
+            if str(ids[i]) == identity:
+                s_divergence_raw[i] = kl
+
     # --- normalise each component to [0, 1] using the benign-training distribution --------
     # Phase 6 fix: normalise against the benign-training component distribution (selected by
     # ``train_mask``), NOT the full observation set.  Using the full set as its own reference
@@ -267,13 +332,15 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
     s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw[tr_mask])
     s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw[tr_mask])
     s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw[tr_mask])
+    s_divergence_norm = _minmax_normalize(s_divergence_raw, s_divergence_raw[tr_mask])
 
     for i in range(n):
         identity = str(ids[i])
         relation_score = (config.PA_BETA_NUMERIC * s_numeric_norm[i]
                           + config.PA_BETA_CATEGORICAL * s_categorical_norm[i]
                           + config.PA_BETA_NOVELTY * s_novelty_norm[i]
-                          + config.PA_BETA_TEMPORAL * s_temporal_norm[i])
+                          + config.PA_BETA_TEMPORAL * s_temporal_norm[i]
+                          + config.PA_BETA_DIVERGENCE * s_divergence_norm[i])
 
         pairs = rel_by_obs.get(i, [])
         out["relation_score"][i] = relation_score
@@ -283,6 +350,7 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         out["s_categorical"][i] = s_categorical_norm[i]
         out["s_novelty"][i] = s_novelty_norm[i]
         out["s_temporal"][i] = s_temporal_norm[i]
+        out["s_divergence"][i] = s_divergence_norm[i]
 
     return out
 
@@ -302,7 +370,7 @@ def _build_pairs_from_counts(rel_counts: pd.DataFrame, cat_counts: pd.DataFrame,
     if joint is not None and len(joint):
         sub = joint[joint["obs_idx"] == obs_idx]
         if len(sub):
-            ctx_col = "dest_context" if "dest_context" in joint.columns else "dest_category"
+            ctx_col = "dest_category"
             pairs = []
             for _, row in sub.iterrows():
                 pairs.append((str(row["relation_type"]), str(row[ctx_col])))

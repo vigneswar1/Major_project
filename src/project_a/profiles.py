@@ -102,13 +102,10 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
     carry ``obs_idx, identity, ...`` columns.  ``identities`` is the per-observation identity
     array (used to group numeric statistics).
 
-    **Phase 8 (dest_context profiles):** when ``relation_dest_counts`` is provided (with a
-    ``dest_context`` column), the categorical profiles are built over the **destination context**
-    (path family / service name, e.g. ``/etc``, ``/var/www``, ``net:80``) instead of the coarse
-    ``dest_category``.  This is far more discriminative: attacks that mimic coarse categories
-    (file, net, proc) often cannot replicate the exact path families or service names.  The
-    coarse ``dest_category`` tables are still accepted for backward compatibility but the context
-    table is preferred when available.
+    **Reverted to dest_category:** categorical profiles are built over the coarse
+    ``dest_category`` (proc, file, net, etc.).  Phase 8's finer-grained dest_context
+    (path families) was reverted because it created too many sparse categories and
+    destroyed the relation score (AUC 0.1315, worse than random).
 
     **Phase 2 fix:** ``train_mask`` restricts all profile construction to **benign training
     observations only**.  Every relation table (numeric features, categorical counts, transitions)
@@ -170,9 +167,9 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
     # --- relation-marginal prior P(dest_context | relation_type) -------------------------
     # Prefer dest_context (finer-grained) over dest_category when the joint table is available.
     prior: dict[str, dict[str, float]] = {}
-    cat_col = "dest_context" if (relation_dest_counts is not None and len(relation_dest_counts)
-                                 and "dest_context" in relation_dest_counts.columns) else "dest_category"
-    cat_source = relation_dest_counts if cat_col == "dest_context" else dcc
+    cat_col = "dest_category"
+    cat_source = relation_dest_counts if (relation_dest_counts is not None and len(relation_dest_counts)
+                                          and "dest_category" in relation_dest_counts.columns) else dcc
     if len(cat_source):
         dc = cat_source.copy()
         # merge relation type via the relation_type_counts on the same obs_idx
@@ -199,7 +196,7 @@ def fit_relation_profiles(features: pd.DataFrame, relation_type_counts: pd.DataF
     # Prefer dest_context (finer-grained) over dest_category when available.
     cell_cat_counts: dict[tuple, dict] = {}
     cat_source2 = relation_dest_counts if (relation_dest_counts is not None and len(relation_dest_counts)
-                                           and "dest_context" in relation_dest_counts.columns) else dcc
+                                           and "dest_category" in relation_dest_counts.columns) else dcc
     if len(cat_source2):
         rel_lookup = (rtc.drop_duplicates("obs_idx")
                       .set_index("obs_idx")["relation_type"].to_dict()) if len(rtc) else {}

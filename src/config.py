@@ -297,6 +297,12 @@ PA_BETA_NUMERIC = 0.5
 PA_BETA_CATEGORICAL = 2.0
 PA_BETA_NOVELTY = 0.5
 PA_BETA_TEMPORAL = 0.5
+#: Weight for the per-identity distribution-divergence component.  Measures how much an identity's
+#: aggregate relation-destination distribution has shifted from its benign profile.  This captures
+#: bulk relation changes that per-observation surprise misses — an attack that adds many
+#: benign-looking edges in bulk will shift the identity's overall distribution even when each
+#: individual edge looks plausible.
+PA_BETA_DIVERGENCE = 2.0
 
 # --------------------------------------------------------------------------------------
 # Evaluation and gates (AGENT_INSTRUCTIONS 2.4, 3, 7)
@@ -379,6 +385,7 @@ def config_dict() -> dict:
             "aggregations": list(PA_AGGREGATIONS),
             "fusion_lambdas": list(PA_FUSION_LAMBDAS),
             "fusion_lambda_default": PA_FUSION_LAMBDA_DEFAULT,
+            "beta_divergence": PA_BETA_DIVERGENCE,
             "fpr_target": PA_FPR_TARGET,
             "calib_alpha": PA_CALIB_ALPHA,
         },

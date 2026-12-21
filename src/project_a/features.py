@@ -208,14 +208,11 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
     obj_cat = np.array([dest_category_of(node_types[o]) if o and valid_obj[i] else "other"
                         for i, o in enumerate(obj1)], dtype=object)
 
-    # --- destination context (Phase 1): finer-grained context from node names -------------
-    dest_ctx: list[str | None] = [None] * len(obj1)
-    if node_names is not None:
-        for i, o in enumerate(obj1):
-            if valid_obj[i] and 0 <= o < len(node_names):
-                dest_ctx[i] = dest_context_of(node_names[o], int(node_types[o]))
-    # convert to object array so numpy fancy indexing works downstream
-    dest_ctx_arr = np.array(dest_ctx, dtype=object)
+    # --- destination category only (coarse categories, run #71 config) -------------------
+    # Reverted from Phase 8 dest_context: finer-grained path families created too many sparse
+    # categories that destroyed the relation score (AUC 0.1315, worse than random).
+    # Coarse dest_category is the validated configuration (AUC 0.4994, best run #71).
+    dest_ctx_arr = np.array([None] * len(obj1), dtype=object)
 
     # --- group edges into observations: (subj, period, split) --------------------------
     key = (subj * 1000 + period * 10 + split)
@@ -239,8 +236,6 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
     features = np.zeros((len(observations), len(NUMERIC_FEATURES)), dtype=np.float64)
     joint_rows: list[tuple[int, str, str, str, str, int]] = []
     trans_rows: list[tuple[int, str, str, int]] = []
-    n_ctx_with_context = 0
-    n_ctx_total = 0
 
     # iterate over contiguous observation groups in the sorted order
     new_group = np.ones(len(subj_o), dtype=bool)
@@ -272,22 +267,13 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
         identity = str(obs_identity[row])
 
         # --- joint relation–destination counts (Phase 1: no Cartesian product) -------------
-        # Each row is an actual (relation_type, dest_category, dest_context) triple observed
-        # in the graph. dest_context carries the finer-grained path family or service name
-        # (e.g. /etc, /var/www, net:80) which is far more discriminative than the coarse
-        # dest_category alone — attacks that mimic coarse categories cannot replicate
-        # the exact path families or service names.
-        pair_counts: dict[tuple[str, str, str], int] = {}
-        for rel, cat, ctx in zip(g_rel, g_cat, g_ctx):
-            ctx_str = ctx if ctx is not None else "unknown"
-            pair_counts[(rel, cat, ctx_str)] = pair_counts.get((rel, cat, ctx_str), 0) + 1
-        for (rel, cat, ctx_str), cnt in pair_counts.items():
-            joint_rows.append((row, identity, rel, cat, ctx_str, cnt))
-        # track destination context coverage
-        for ctx in g_ctx:
-            n_ctx_total += 1
-            if ctx is not None:
-                n_ctx_with_context += 1
+        # Each row is an actual (relation_type, dest_category) pair observed in the graph.
+        # Coarse dest_category is used (reverted from Phase 8 dest_context which was worse).
+        pair_counts: dict[tuple[str, str], int] = {}
+        for rel, cat in zip(g_rel, g_cat):
+            pair_counts[(rel, cat)] = pair_counts.get((rel, cat), 0) + 1
+        for (rel, cat), cnt in pair_counts.items():
+            joint_rows.append((row, identity, rel, cat, "unknown", cnt))
 
         # --- transitions (successive operations) ---------------------------------------
         if g_rel.size >= 2:
@@ -346,7 +332,6 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
         "relation_type_counts": rel_frame,
         "dest_category_counts": cat_frame,
         "transition_counts": trans_frame,
-        "dest_context_stats": {"with_context": n_ctx_with_context, "total": n_ctx_total},
     }
 
 
@@ -360,5 +345,4 @@ def _empty_output(observations: pd.DataFrame) -> dict:
         "relation_type_counts": pd.DataFrame(columns=["obs_idx", "identity", "relation_type", "count"]),
         "dest_category_counts": pd.DataFrame(columns=["obs_idx", "identity", "dest_category", "count"]),
         "transition_counts": pd.DataFrame(columns=["obs_idx", "identity", "transition", "count"]),
-        "dest_context_stats": {"with_context": 0, "total": 0},
     }
