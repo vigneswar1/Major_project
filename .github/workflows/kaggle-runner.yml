@@ -1,0 +1,310 @@
+name: Kaggle Runner
+
+# Bare workflow_dispatch (NO inputs) - proven to dispatch on this repo.
+# Inputs-block workflows are stuck in GitHub's dispatch cache (HTTP 422),
+# so the Kaggle token and TTL come from GitHub secrets (KAGLE_API_TOKEN1)
+# and repo variables (TTL_MINUTES) rather than dispatch inputs. The API
+# credential is stored as a GitHub secret, never in the workflow file or
+# repository.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Full history: the publish step pushes a new temp branch, which GitHub
+          # rejects from a shallow clone ("shallow update not allowed").
+          fetch-depth: 0
+
+      - name: Install Kaggle CLI
+        run: |
+          python -m pip install --upgrade pip
+          pip install kaggle
+          python -c "import kaggle; print('kaggle CLI ready')"
+
+      - name: Configure Kaggle auth
+        run: |
+          mkdir -p ~/.kaggle
+          # Kaggle API token comes from the KAGGLE_API_TOKEN repo variable.
+          # Never store a token in the workflow file or repository.
+          TOKEN="${{ vars.KAGLE_API_TOKEN1 }}"
+          if [ -z "$TOKEN" ]; then
+            echo "::error::KAGLE_API_TOKEN1 repo variable is not set"
+            exit 1
+          fi
+          printf '%s' "$TOKEN" > ~/.kaggle/access_token
+          chmod 600 ~/.kaggle/access_token
+          kaggle config view 2>&1 | head -5 || true
+
+      - name: Assemble and upload repo dataset
+        run: |
+          set -euo pipefail
+          # Kaggle only deploys the code_file notebook to /kaggle/working/; other files
+          # in the kernel folder are NOT placed anywhere. The repo code (src/ + notebooks/)
+          # must travel as a Kaggle dataset, which the notebook extracts at runtime.
+          # Bundle the whole repo into ONE tar.gz archive at the dataset root. A single
+          # file means no subdirectories to skip (--dir-mode is irrelevant) and the
+          # archive's internal layout (src/, notebooks/) is fully under our control.
+          DS=/tmp/hiws_dataset
+          rm -rf "$DS" && mkdir -p "$DS"
+          tar -czf "$DS/hiws_repo.tar.gz" src notebooks
+          cat > "$DS/dataset-metadata.json" << 'EOF'
+          {
+            "id": "vigneshvasa/hiws-repo-v3",
+            "title": "HIWS Repo v2",
+            "description": "Source code for the HIWS pipeline (src/ + notebooks/), bundled as hiws_repo.tar.gz. Attached to the hiws-pipeline kernel; the notebook extracts this into the working directory at runtime.",
+            "licenses": [{"name": "CC0-1.0"}]
+          }
+          EOF
+          ls -la "$DS"
+          # Create the dataset, or add a new version if it already exists.
+          # version requires -m (version notes).
+          if kaggle datasets create -p "$DS" 2>&1 | tee /tmp/ds_create.log; then
+            echo "Dataset created"
+          else
+            echo "Dataset create failed (likely exists); uploading new version"
+            kaggle datasets version -p "$DS" -m "update repo code" 2>&1 | tee /tmp/ds_version.log
+          fi
+          # Surface the dataset upload logs in the workspace so the publish step
+          # (if: always()) commits them to kaggle-results for diagnosis.
+          cp /tmp/ds_create.log "$GITHUB_WORKSPACE/ds_create.log" 2>/dev/null || true
+          cp /tmp/ds_version.log "$GITHUB_WORKSPACE/ds_version.log" 2>/dev/null || true
+
+      - name: Wait for dataset to be recognized as a valid source
+        run: |
+          set -euo pipefail
+          # Kaggle needs a moment to index a freshly created dataset before it can be
+          # attached to a kernel as a dataset_source. If the kernel is pushed too soon,
+          # Kaggle reports the dataset as "not a valid dataset source" and silently drops
+          # it, so the kernel runs without the repo code. Poll until the dataset appears.
+          SLUG="hiws-repo-v3"
+          LOG="$GITHUB_WORKSPACE/ds_wait.log"
+          echo "Waiting for $SLUG to be recognized as a kernel dataset source" | tee "$LOG"
+          DEADLINE=$(( $(date +%s) + 10*60 ))
+          READY=0
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            if kaggle datasets list 2>/dev/null | grep -q "$SLUG"; then
+              READY=1
+              echo "[$(date -u +%H:%M:%S)] $SLUG is now listed" | tee -a "$LOG"
+              break
+            fi
+            echo "[$(date -u +%H:%M:%S)] $SLUG not yet listed; retrying in 15s" | tee -a "$LOG"
+            sleep 15
+          done
+          if [ "$READY" != "1" ]; then
+            echo "Dataset not recognized after 10 min; kernel push may drop it" | tee -a "$LOG"
+          fi
+
+      - name: Assemble kernel folder
+        run: |
+          set -euo pipefail
+          KERNELS=/tmp/hiws_kernel
+          rm -rf "$KERNELS" && mkdir -p "$KERNELS"
+          cp notebooks/00_run_all.ipynb "$KERNELS/"
+          cat > "$KERNELS/kernel-metadata.json" << 'EOF'
+          {
+            "id": "vigneshvasa/hiws-pipeline",
+            "title": "HIWS Pipeline",
+            "code_file": "00_run_all.ipynb",
+            "language": "python",
+            "kernel_type": "notebook",
+            "is_private": false,
+            "enable_gpu": true,
+            "enable_internet": true,
+            "dataset_sources": ["vigneshvasa/provagent-cadets-e3", "vigneshvasa/hiws-repo-v3"],
+            "machine_shape": "NvidiaTeslaT4"
+          }
+          EOF
+          ls -la "$KERNELS"
+
+      - name: Stop any running kernels to free GPU sessions
+        run: |
+          set +e
+          # Cancelled or stuck runs can leave kernels running on Kaggle, which
+          # occupy the 2-session GPU batch limit and block new kernel pushes.
+          # List all kernels, find any that are RUNNING or QUEUED, and stop them.
+          # kaggle kernels list output: first column is the kernel slug.
+          LIST=$(kaggle kernels list 2>/dev/null || true)
+          if [ -z "$LIST" ]; then
+            echo "No kernels found"
+          else
+            echo "$LIST"
+            while IFS= read -r line; do
+              # Skip header and blank lines
+              case "$line" in
+                REF*) continue ;;
+                *) ;;
+              esac
+              [ -z "$line" ] && continue
+              # First whitespace-delimited field is the kernel slug
+              slug=$(echo "$line" | awk '{print $1}')
+              echo "Checking kernel: $slug"
+              STATUS=$(kaggle kernels status "$slug" 2>/dev/null || echo "")
+              if echo "$STATUS" | grep -qi "running\|queued"; then
+                echo "Stopping $slug ($STATUS)"
+                kaggle kernels stop "$slug" 2>&1 || true
+                sleep 10
+              else
+                echo "$slug is not running: $STATUS"
+              fi
+            done <<< "$LIST"
+          fi
+
+      - name: Push kernel
+        id: push
+        run: |
+          set -euo pipefail
+          KERNELS=/tmp/hiws_kernel
+          kaggle kernels push -p "$KERNELS" --accelerator GPU_T4 -t 43200 2>&1 | tee /tmp/push.log
+          if grep -qi "kernel push error\|invalid slug" /tmp/push.log; then
+            echo "=== KERNEL PUSH FAILED ==="
+            cat /tmp/push.log
+            exit 1
+          fi
+          REF=$(sed -n 's#.*kaggle.com/code/##p' /tmp/push.log | head -1)
+          REF=${REF:-}
+          if [ -n "$REF" ]; then
+            echo "KERNEL_REF=$REF" >> "$GITHUB_OUTPUT"
+            echo "Pushed kernel as: $REF"
+          else
+            USERNAME=$(kaggle config view 2>&1 | sed -n 's/^- username: //p' | head -1)
+            USERNAME=${USERNAME:-vigneshvasa}
+            echo "KERNEL_REF=${USERNAME}/hiws-pipeline" >> "$GITHUB_OUTPUT"
+            echo "Could not parse ref from push output; using ${USERNAME}/hiws-pipeline"
+          fi
+
+      - name: Poll until terminal
+        id: poll
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TTL="${{ vars.TTL_MINUTES || '300' }}"
+          mkdir -p /tmp/hiws_outputs
+          LOG="$GITHUB_WORKSPACE/poll.log"
+          DEADLINE=$(( $(date +%s) + ${TTL}*60 ))
+          echo "Polling '$REF' (budget ${TTL} min)" | tee "$LOG"
+          TERMINAL=""
+          UNKNOWN_STREAK=0
+          while [ "$(date +%s)" -lt "$DEADLINE" ]; do
+            OUT=$(kaggle kernels status "$REF" 2>&1)
+            RC=$?
+            echo "[$(date -u +%H:%M:%S)] rc=$RC :: $OUT" | tee -a "$LOG"
+            STATE=$(echo "$OUT" | sed -n 's/.*has status "\([^"]*\)".*/\1/p' | head -1)
+            STATE=${STATE:-unknown}
+            # Strip the KernelWorkerStatus. prefix and lowercase so we match bare terminal states
+            STATE=$(echo "$STATE" | sed 's/^KernelWorkerStatus\.//' | tr '[:upper:]' '[:lower:]')
+            case "$STATE" in
+              succeeded|complete|failed|error|canceled|cancelled)
+                # Kaggle reports KernelWorkerStatus.COMPLETE on success; normalize it.
+                if [ "$STATE" = "complete" ]; then STATE="succeeded"; fi
+                TERMINAL="$STATE"
+                break ;;
+              unknown)
+                UNKNOWN_STREAK=$((UNKNOWN_STREAK+1))
+                if [ "$UNKNOWN_STREAK" -ge 8 ]; then
+                  TERMINAL="status_error"
+                  echo "Could not parse status after $UNKNOWN_STREAK attempts" | tee -a "$LOG"
+                  break
+                fi ;;
+              *)
+                UNKNOWN_STREAK=0 ;;
+            esac
+            sleep 30
+          done
+          [ -z "$TERMINAL" ] && TERMINAL="timeout"
+          echo "TERMINAL_STATE=$TERMINAL" | tee -a "$LOG"
+          echo "TERMINAL_STATE=$TERMINAL" >> "$GITHUB_OUTPUT"
+
+      - name: Capture kernel logs
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
+          mkdir -p /tmp/hiws_outputs
+          echo "=== Capturing kernel logs (terminal=$TERMINAL) ===" | tee "$GITHUB_WORKSPACE/kernel.log"
+          kaggle kernels logs "$REF" 2>&1 | tee -a "$GITHUB_WORKSPACE/kernel.log" || \
+            echo "(kernels logs returned non-zero)" | tee -a "$GITHUB_WORKSPACE/kernel.log"
+
+      - name: Pull outputs
+        run: |
+          set +e
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          mkdir -p /tmp/hiws_outputs
+          kaggle kernels output "$REF" -p /tmp/hiws_outputs
+          RC=$?
+          echo "kaggle kernels output exit code: $RC"
+          echo "=== downloaded files ==="
+          find /tmp/hiws_outputs -type f | sort | head -200
+
+      - name: Publish results to kaggle-results branch
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p results
+          # Copy pipeline outputs but EXCLUDE the extracted repo (intermediate code,
+          # not results). Only copy top-level entries except hiws_repo/.
+          for item in /tmp/hiws_outputs/*; do
+            [ -e "$item" ] || continue
+            base=$(basename "$item")
+            if [ "$base" = "hiws_repo" ]; then continue; fi
+            cp -r "$item" results/ 2>/dev/null || true
+          done
+          cp "$GITHUB_WORKSPACE/poll.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/kernel.log" . 2>/dev/null || true
+          cp /tmp/push.log . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_create.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_version.log" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/ds_wait.log" . 2>/dev/null || true
+          REF="${{ steps.push.outputs.KERNEL_REF }}"
+          TERMINAL="${{ steps.poll.outputs.TERMINAL_STATE }}"
+          # Remove files exceeding GitHub's 50 MB recommended limit. Files over
+          # 100 MB are hard-blocked by the pre-receive hook and would fail the push.
+          # Large intermediate data (corpus.txt, edges.parquet) is excluded; the
+          # actual results (CSVs, figures, summaries) are kept.
+          EXCLUDED=""
+          while IFS= read -r f; do
+            [ -n "$f" ] || continue
+            EXCLUDED="$EXCLUDED$f\n"
+            rm -f "$f"
+          done < <(find results -type f -size +50M 2>/dev/null)
+          {
+            echo "# Kaggle pipeline run summary"
+            echo ""
+            echo "- Kernel: \`$REF\`"
+            echo "- Terminal state: \`$TERMINAL\`"
+            echo "- Date: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo ""
+            echo "## Contents"
+            echo "- \`poll.log\` - poll loop output (raw kaggle kernels status responses)"
+            echo "- \`kernel.log\` - captured kernel execution logs"
+            echo "- \`results/\` - CSVs and figures produced by the pipeline"
+            if [ -n "$EXCLUDED" ]; then
+              echo ""
+              echo "## Excluded large files (>50 MB, too large for Git)"
+              echo '```'
+              echo -e "$EXCLUDED"
+              echo '```'
+            fi
+          } > RUN_SUMMARY.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B kaggle-results
+          git add -A
+          # Allow an empty commit so a no-op run does not fail under pipefail.
+          git commit -q --allow-empty -m "kaggle-results: pipeline run ($TERMINAL) @ $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "=== pushing kaggle-results branch ==="
+          git push -f origin kaggle-results 2>&1 | tee push_results.log
+          RC=${PIPESTATUS[0]}
+          if [ "$RC" != "0" ]; then
+            echo "git push failed (rc=$RC); see push_results.log"
+            exit "$RC"
+          fi
+          echo "Results pushed to kaggle-results branch"
