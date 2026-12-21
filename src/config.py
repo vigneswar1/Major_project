@@ -302,7 +302,7 @@ PA_BETA_TEMPORAL = 0.5
 #: bulk relation changes that per-observation surprise misses — an attack that adds many
 #: benign-looking edges in bulk will shift the identity's overall distribution even when each
 #: individual edge looks plausible.
-PA_BETA_DIVERGENCE = 2.0
+PA_BETA_DIVERGENCE = 0.5
 
 # --------------------------------------------------------------------------------------
 # Evaluation and gates (AGENT_INSTRUCTIONS 2.4, 3, 7)
