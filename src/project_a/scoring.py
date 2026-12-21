@@ -126,6 +126,47 @@ def _minmax_normalize(values: np.ndarray, reference: np.ndarray) -> np.ndarray:
     return np.clip((values - lo) / rng, 0.0, 1.0)
 
 
+def _per_identity_minmax_normalize(values: np.ndarray, identities, train_mask: np.ndarray,
+                                   fallback_reference: np.ndarray) -> np.ndarray:
+    """Min-max normalise ``values`` **per identity** using each identity's own benign range.
+
+    **Motivation-1 fix (within-identity AUC):** the previous global min-max normalisation used
+    the min/max of the *entire* benign-training distribution, so an observation's score was
+    measured against a cross-identity range.  Identities with naturally high or low component
+    values had their within-identity variation compressed, which is exactly why the relation
+    score failed to separate classes *within* a single identity (old sphere 0.4797).
+
+    Here each observation is normalised against **its own identity's** benign-training min/max,
+    so the score measures deviation from *that identity's* normal behaviour.  This preserves
+    within-identity separation: an observation that deviates far from its own identity's range
+    gets a high score regardless of how other identities are distributed.
+
+    Identities with too few benign-training samples (below ``PA_MIN_IDENTITY_SUPPORT``) fall back
+    to the global ``fallback_reference`` range so sparse identities still produce a usable score.
+    """
+    values = np.asarray(values, dtype=np.float64)
+    ids = np.asarray(identities, dtype=object)
+    tr_mask = np.asarray(train_mask, dtype=bool)[:len(values)]
+    n = len(values)
+    out = np.zeros(n, dtype=np.float64)
+
+    # global fallback reference (already finite-filtered by _minmax_normalize)
+    global_ref = np.asarray(fallback_reference, dtype=np.float64)
+    global_ref = global_ref[np.isfinite(global_ref)]
+
+    for identity in np.unique(ids):
+        id_mask = (ids == identity)
+        id_tr_mask = id_mask & tr_mask
+        id_vals = values[id_mask]
+        id_ref = values[id_tr_mask]
+        # only use per-identity range when there are enough benign training samples
+        if id_ref.size >= config.PA_MIN_IDENTITY_SUPPORT:
+            out[id_mask] = _minmax_normalize(id_vals, id_ref)
+        else:
+            out[id_mask] = _minmax_normalize(id_vals, global_ref)
+    return out
+
+
 def _categorical_surprise(pairs: list[tuple[str, str]], profile, identity: str
                           ) -> tuple[float, str, str]:
     """Mean surprise over (relation_type, dest_category) pairs, plus the strongest pair.
@@ -328,10 +369,20 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
     else:
         tr_mask = np.ones(n, dtype=bool)
 
-    s_numeric_norm = _minmax_normalize(s_numeric_raw, s_numeric_raw[tr_mask])
-    s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw[tr_mask])
-    s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw[tr_mask])
-    s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw[tr_mask])
+    # **Motivation-1 fix:** per-observation components (numeric, temporal, categorical, novelty)
+    # are normalised **per identity** so the relation score measures within-identity deviation
+    # (the 0.4797 within-identity target).  The per-identity KL divergence is constant within
+    # an identity by construction, so it cannot help within-identity separation; it is kept on
+    # the global reference and its weight is set to 0 in the fusion (see config) to avoid the
+    # identity-level bias that dragged the combined E5 AUC below the embedding baseline.
+    s_numeric_norm = _per_identity_minmax_normalize(s_numeric_raw, ids, tr_mask,
+                                                    s_numeric_raw[tr_mask])
+    s_temporal_norm = _per_identity_minmax_normalize(s_temporal_raw, ids, tr_mask,
+                                                     s_temporal_raw[tr_mask])
+    s_categorical_norm = _per_identity_minmax_normalize(s_categorical_raw, ids, tr_mask,
+                                                        s_categorical_raw[tr_mask])
+    s_novelty_norm = _per_identity_minmax_normalize(s_novelty_raw, ids, tr_mask,
+                                                    s_novelty_raw[tr_mask])
     s_divergence_norm = _minmax_normalize(s_divergence_raw, s_divergence_raw[tr_mask])
 
     for i in range(n):
