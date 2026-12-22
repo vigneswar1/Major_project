@@ -225,7 +225,6 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         "s_novelty": np.zeros(n, dtype=np.float64),
         "s_temporal": np.zeros(n, dtype=np.float64),
         "s_divergence": np.zeros(n, dtype=np.float64),
-        "s_volume": np.zeros(n, dtype=np.float64),
     }
     if n == 0:
         return out
@@ -263,12 +262,9 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
     s_temporal_raw = np.zeros(n, dtype=np.float64)
     s_categorical_raw = np.zeros(n, dtype=np.float64)
     s_novelty_raw = np.zeros(n, dtype=np.float64)
-    s_volume_raw = np.zeros(n, dtype=np.float64)
 
     non_temporal_idx = [j for j, f in enumerate(NUMERIC_FEATURES) if f in NON_TEMPORAL_FEATURES]
     temporal_idx = [j for j, f in enumerate(NUMERIC_FEATURES) if f in TEMPORAL_FEATURES]
-    # index of the relation_event_count feature (first column)
-    volume_idx = list(NUMERIC_FEATURES).index("relation_event_count")
 
     for i in range(n):
         identity = str(ids[i])
@@ -277,22 +273,6 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         # numeric deviation over NON-temporal features only (Phase 3, Issue B)
         num_dev = _numeric_deviation(X[i], median, mad, NON_TEMPORAL_FEATURES)
         s_numeric_raw[i] = aggregate_deviations(num_dev, aggregation)
-
-        # **Fresh approach (run #80):** dedicated volume component. The mimicry attack adds
-        # edges one at a time (greedy.py: state.with_added(obj)), inflating the target node's
-        # relation_event_count. The aware strategy copies from the same identity's benign pool,
-        # so it preserves diversity (unique_destinations, entropy) while inflating volume.
-        # A dedicated volume deviation captures this directly — a per-observation, within-
-        # identity signal that the diversity features miss. Computed as a robust deviation
-        # (|x - median| / (1.4826*MAD)) of the raw event count against the identity's benign
-        # median, so an observation with far more events than its identity normally has scores
-        # high even when its destination mix looks normal.
-        vol_median = float(median.get("relation_event_count", 0.0))
-        vol_mad = float(mad.get("relation_event_count", 0.0))
-        vol_denom = config.PA_MAD_SCALE * vol_mad + config.PA_MAD_EPS
-        if vol_denom < config.PA_MAD_EPS:
-            vol_denom = max(vol_median, 1.0)
-        s_volume_raw[i] = abs(float(X[i, volume_idx]) - vol_median) / vol_denom
 
         # temporal deviation over temporal features only (Phase 3, Issue B)
         if temporal_idx:
@@ -389,16 +369,21 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
     else:
         tr_mask = np.ones(n, dtype=bool)
 
-    # Global min-max normalisation against the benign-training distribution (the validated
-    # configuration).  Per-identity normalisation was tried and failed (run #79: relation AUC
-    # collapsed to 0.3218) because the per-observation relation features do not carry enough
-    # within-identity discriminative signal when normalised against each identity's own range.
-    s_numeric_norm = _minmax_normalize(s_numeric_raw, s_numeric_raw[tr_mask])
-    s_temporal_norm = _minmax_normalize(s_temporal_raw, s_temporal_raw[tr_mask])
-    s_categorical_norm = _minmax_normalize(s_categorical_raw, s_categorical_raw[tr_mask])
-    s_novelty_norm = _minmax_normalize(s_novelty_raw, s_novelty_raw[tr_mask])
+    # **Motivation-1 fix:** per-observation components (numeric, temporal, categorical, novelty)
+    # are normalised **per identity** so the relation score measures within-identity deviation
+    # (the 0.4797 within-identity target).  The per-identity KL divergence is constant within
+    # an identity by construction, so it cannot help within-identity separation; it is kept on
+    # the global reference and its weight is set to 0 in the fusion (see config) to avoid the
+    # identity-level bias that dragged the combined E5 AUC below the embedding baseline.
+    s_numeric_norm = _per_identity_minmax_normalize(s_numeric_raw, ids, tr_mask,
+                                                    s_numeric_raw[tr_mask])
+    s_temporal_norm = _per_identity_minmax_normalize(s_temporal_raw, ids, tr_mask,
+                                                     s_temporal_raw[tr_mask])
+    s_categorical_norm = _per_identity_minmax_normalize(s_categorical_raw, ids, tr_mask,
+                                                        s_categorical_raw[tr_mask])
+    s_novelty_norm = _per_identity_minmax_normalize(s_novelty_raw, ids, tr_mask,
+                                                    s_novelty_raw[tr_mask])
     s_divergence_norm = _minmax_normalize(s_divergence_raw, s_divergence_raw[tr_mask])
-    s_volume_norm = _minmax_normalize(s_volume_raw, s_volume_raw[tr_mask])
 
     for i in range(n):
         identity = str(ids[i])
@@ -406,8 +391,7 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
                           + config.PA_BETA_CATEGORICAL * s_categorical_norm[i]
                           + config.PA_BETA_NOVELTY * s_novelty_norm[i]
                           + config.PA_BETA_TEMPORAL * s_temporal_norm[i]
-                          + config.PA_BETA_DIVERGENCE * s_divergence_norm[i]
-                          + config.PA_BETA_VOLUME * s_volume_norm[i])
+                          + config.PA_BETA_DIVERGENCE * s_divergence_norm[i])
 
         pairs = rel_by_obs.get(i, [])
         out["relation_score"][i] = relation_score
@@ -418,7 +402,6 @@ def score_relation(features: pd.DataFrame, relation_type_counts: pd.DataFrame,
         out["s_novelty"][i] = s_novelty_norm[i]
         out["s_temporal"][i] = s_temporal_norm[i]
         out["s_divergence"][i] = s_divergence_norm[i]
-        out["s_volume"][i] = s_volume_norm[i]
 
     return out
 

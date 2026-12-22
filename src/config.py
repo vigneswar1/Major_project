@@ -304,13 +304,6 @@ PA_BETA_TEMPORAL = 0.5
 #: individual edge looks plausible.
 PA_BETA_DIVERGENCE = 0.0
 
-#: Weight for the dedicated relation-event-volume component (run #80, fresh approach).
-#: The mimicry attack adds edges one at a time (greedy.py: state.with_added(obj)), inflating the
-#: target node's relation_event_count. The aware strategy copies from the same identity's benign
-#: pool, preserving diversity while inflating volume. A high weight on the volume deviation gives
-#: this direct attack signal enough influence to improve the combined score.
-PA_BETA_VOLUME = 3.0
-
 # --------------------------------------------------------------------------------------
 # Evaluation and gates (AGENT_INSTRUCTIONS 2.4, 3, 7)
 # --------------------------------------------------------------------------------------
@@ -393,7 +386,6 @@ def config_dict() -> dict:
             "fusion_lambdas": list(PA_FUSION_LAMBDAS),
             "fusion_lambda_default": PA_FUSION_LAMBDA_DEFAULT,
             "beta_divergence": PA_BETA_DIVERGENCE,
-            "beta_volume": PA_BETA_VOLUME,
             "fpr_target": PA_FPR_TARGET,
             "calib_alpha": PA_CALIB_ALPHA,
         },

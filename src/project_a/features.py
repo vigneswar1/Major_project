@@ -32,7 +32,6 @@ from ..data import splits as splits_module
 
 #: Numeric feature columns produced for every observation.
 NUMERIC_FEATURES = (
-    "relation_event_count",
     "unique_destinations",
     "dest_entropy",
     "median_inter_event_gap",
@@ -306,7 +305,6 @@ def extract_relation_features(edges: pd.DataFrame, node_types: np.ndarray,
             net_endpoint_entropy = 0.0
 
         values = [
-            int(gidx.size),           # relation_event_count: total valid relation events
             unique_dest,
             _entropy(dest_cat_counts),
             median_gap,

@@ -1,0 +1,162 @@
+What the experiments showed
+HIWS v2 Results and Observations
+1
+What was tested
+This project studied whether a host-intrusion detector can recognise an attack by comparing each process with
+its own normal behavior. The data came from DARPA CADETS-E3, a public set of system audit logs. The
+events form a provenance graph, a graph of processes, ﬁles and other system objects. Each graph node became
+a numeric vector, called an embedding, so the model could measure how far one process is from what is normal
+for it.
+The project compared two models. The ﬁrst ﬁts a sphere around the normal examples of each process
+identity. The second ﬁts a tighter shape that can stretch in diﬀerent directions. For a process with too little
+training data, the system uses a shared fallback instead of its own shape. In the ﬁnal run, 45 identities had
+their own sphere and the others used that fallback.
+The run used three random seeds, 42, 7, 123. The seeds change the learned embedding and the order of the
+attack search. They do not change the dataset or the attack labels. The graph contained 1,528,287 nodes and
+20,700,549 edges. There were 113,343 process observations across 123 identities. The reference set had 50,824
+observations: 30,720 for training and 20,104 for calibration. Each seed was tested on 33,480 nodes, made up
+of 1,426 attacks and 32,054 clean benign nodes. Another 29,030 observations near attack chains were excluded
+because their labels are ambiguous.
+The project ﬁxed two tests before reading the ﬁnal results. The ﬁrst test asked whether the score puts
+attacks above benign nodes across the test set. The second test was stricter. It also required a low false-alarm
+rate, acceptable behavior for the worst identity and useful recall. Recall means the share of real attacks that
+the system ﬁnds. A false positive means a benign node that the system wrongly ﬂags.
+Measure
+Seed 42
+Seed 7
+Seed 123
+Outcome
+Across-test ranking, ﬁrst test
+0.8635
+0.8601
+0.8622
+passed
+Ranking, second test
+0.4594
+0.4972
+0.4553
+failed
+False positives, second test
+0.0693
+0.0629
+0.0608
+in range
+Worst identity, second test
+0.9107
+0.8750
+0.7679
+failed
+Table 1: The two ﬁxed evaluation tests on the three random seeds. Ranking is ROC-AUC, where 0.5 is random
+guessing and 1.0 is perfect separation. The false-positive column is the share of benign nodes wrongly ﬂagged.
+The ﬁrst test passed; the second failed on every seed. Its false-positive rate stayed inside the accepted range,
+but the ranking was close to random and at least one identity produced many false alarms. In the STRICT
+evaluation checklist, one item is recorded as partial.
+2
+Why the high global score is misleading
+A very simple method gave the strongest global ranking. It took the radius learned for each identity during
+training and used that radius as the score for every test node. It ignored what the test node actually did. This
+lookup reached 0.8678 ROC-AUC with standard deviation 0.0030. The full models scored lower.
+The reason is straightforward. Diﬀerent identities have diﬀerent radii. Some processes normally sit far
+from their own centre, while others sit close to it. That diﬀerence separates many attacks from benign nodes
+without looking at the attack behavior itself. When the identity is held ﬁxed, the models barely separate the
+two classes. Inside one identity, the sphere reaches 0.4797 ROC-AUC and the ellipsoid reaches 0.4567. Both
+are below random guessing.
+The three seeds also disagree by diﬀerent amounts. The sphere scores correlate strongly across seeds, with
+mean Spearman correlation 0.9843. The ellipsoid scores correlate much less, at 0.6341. A score that changes a
+lot across seeds is harder to trust, especially when its false-alarm rate is already too high.
+1
+Method
+ROC-AUC
+Radius lookup only
+0.8678
+Global ellipsoid
+0.8311
+Global sphere
+0.8166
+Sphere per identity
+0.6621
+Calibrated ellipsoid
+0.4706
+Older ratio score
+0.2790
+Table 2: ROC-AUC for all six methods on 33,480 test nodes per seed, averaged over seeds 42, 7, 123. The
+radius lookup has no test-time behavior input.
+Figure 1: ROC-AUC and PR-AUC for the six methods on 33,480 CADETS-E3 test nodes per seed, seeds 42,
+7, 123. The radius lookup reaches 0.8678 ROC-AUC without reading test-time behavior.
+Figure 2: Training radius Rc against the number of reference examples Nc for the frozen identities. The wide
+spread in radius explains why the lookup works globally.
+2
+3
+Can an attacker evade the detector?
+The attack ran in the graph. The attacker added benign-looking edges around a chosen process and let the
+frozen model re-embed the graph. The project compared two strategies. The identity-agnostic strategy copied
+behavior from a general benign pool; the identity-aware strategy copied behavior from the same identity as the
+target. To make the comparison fair, both strategies used the same attack nodes.
+At a budget of 10 added events, the sphere missed 0.1875 of 64 attacks under the agnostic strategy and
+0.3281 under the aware strategy. The exact McNemar test gives p = 0.00391. At a budget of 50, the sphere
+result is 0.3438 against 0.4219, with p = 0.06250. The ellipsoid shows a clearer gap at 50 events: 0.0893 against
+0.2857 on 56 rows, with p = 0.00098. There were 11 pairs where only the aware attack succeeded and 0 where
+only the agnostic attack succeeded.
+Method and budget
+Paired rows
+Agnostic
+Aware
+Exact p
+Sphere, 10 events
+64
+0.1875
+0.3281
+0.00391
+Sphere, 50 events
+64
+0.3438
+0.4219
+0.06250
+Ellipsoid, 50 events
+56
+0.0893
+0.2857
+0.00098
+Table 3: Paired ﬁxed-budget attack results on the same nodes, averaged over seeds 42, 7, 123. Each value is
+the share of attacks that avoided detection. Exact two-sided binomial McNemar tests were used.
+The relative-budget case produced no results. The request was 10 targets, but the cap of 200 added events
+left 0 eligible nodes. The cap left no eligible targets, so no rate exists.
+Figure 3: Evasion rate against the number of added events, seeds 42, 7, 123. The identity-aware strategy has
+its clearest gain for the ellipsoid at 50 events.
+4
+Reducing false alarms
+The system also includes a check for identity mismatch. It ﬂags a node when the nearest own-sphere centre is
+diﬀerent from the claimed identity and the conformal p-value is below 0.05. The p-value says how unusual the
+node is compared with that identity’s calibration examples. The check excludes identities that use the shared
+fallback because they have no own centre.
+Over 99,507 test rows with an own sphere, the check cut benign false positives from 5,159 to 1,374. The
+benign false-positive rate fell from 0.0541 to 0.0144. The cost was recall: real detected attacks fell from 0.1167
+to 0.0221. The check is useful for cleaning up alerts, but it removes some true attacks with them.
+3
+Figure 4: Evasion rate against target degree for the same attack runs, seeds 42, 7, 123. Degree controls how
+many graph neighbours an added edge can reach.
+Figure 5: Evasion rate against the identity radius Rc, seeds 42, 7, 123. Wider spheres leave more room for an
+attacker to add benign-looking structure.
+4
+Figure 6: Nominal false-alarm target against the rate actually observed on 32,054 clean test nodes per seed,
+seeds 42, 7, 123. At a target of α = 0.05, the observed rate is 0.0691.
+Figure 7: False-positive rates by identity for the calibrated ellipsoid, seeds 42, 7, 123. sendmail reaches 0.8512,
+followed by tee at 0.4912, alpine at 0.4566 and wget at 0.3966.
+5
+Figure 8: Nearest-centroid identity confusion. The local reconstruction matched the frozen top-20 matrix in
+1,200 cells with a maximum absolute diﬀerence of zero.
+The calibration target was 0.05, but the observed pooled false-positive rate was 0.0691. Some identities
+were much worse. sendmail reached 0.8512, tee 0.4912, alpine 0.4566 and wget 0.3966. Earlier work removed
+a tie problem aﬀecting 10,808 nodes, but the calibrated ellipsoid still reached only 0.4706 ROC-AUC. The ﬁx
+improved the score calculation. Attack and normal scores still overlap.
+5
+What can be concluded
+The detector works well when identities are compared with each other. It works poorly when the comparison
+stays inside one identity. A lookup with no test-time behavior reaches 0.8678 ROC-AUC, while the within-
+identity scores are 0.4797 and 0.4567. Attackers who copy the target identity do better than attackers who
+copy a general benign pool on the paired cohort. The soft identity check reduces false alarms and loses recall
+at the same time.
+The second acceptance test failed on every seed, and one item in the STRICT evaluation checklist remains
+partial. The ﬁnal aggregation stopped in the Kaggle kernel with a mask error and was completed locally from
+saved outputs. The stored verdicts and raw score ﬁles were not changed.
+6
