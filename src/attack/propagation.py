@@ -90,28 +90,42 @@ class GNNWeights:
 
 @dataclass
 class EditState:
-    """A node's neighbour set, split into the graph's own edges and attacker-injected ones."""
+    """A node's neighbour set, split into the graph's own edges and attacker-injected ones.
+
+    ``added_tokens`` carries the etype/token of each injected edge (parallel to ``added``),
+    so relation features can be re-extracted from the modified graph (Project A Section 6).
+    """
 
     node: int
     original: np.ndarray
     added: np.ndarray
+    added_tokens: np.ndarray | None = None
 
     def __post_init__(self):
         self.original = np.unique(np.asarray(self.original, dtype=np.int64))
         self.added = np.unique(np.asarray(self.added, dtype=np.int64))
+        if self.added_tokens is not None:
+            self.added_tokens = np.asarray(self.added_tokens, dtype=np.int64)
         if self.added.size:
-            self.added = self.added[~np.isin(self.added, self.original)]
-            self.added = self.added[self.added != self.node]
+            keep = ~np.isin(self.added, self.original) & (self.added != self.node)
+            self.added = self.added[keep]
+            if self.added_tokens is not None:
+                self.added_tokens = self.added_tokens[keep]
 
     @property
     def neighbours(self) -> np.ndarray:
         return np.concatenate([self.original, self.added]).astype(np.int64)
 
-    def with_added(self, new_neighbour: int) -> "EditState":
+    def with_added(self, new_neighbour: int, new_token: int | None = None) -> "EditState":
         if new_neighbour == self.node or np.any(self.original == new_neighbour) \
                 or np.any(self.added == new_neighbour):
             return self
-        return EditState(self.node, self.original, np.append(self.added, new_neighbour))
+        new_added = np.append(self.added, new_neighbour)
+        if self.added_tokens is not None or new_token is not None:
+            cur_tokens = self.added_tokens if self.added_tokens is not None else np.array([], dtype=np.int64)
+            new_tokens = np.append(cur_tokens, new_token if new_token is not None else 0)
+            return EditState(self.node, self.original, new_added, new_tokens)
+        return EditState(self.node, self.original, new_added)
 
 
 class ExactPropagator:
@@ -145,7 +159,8 @@ class ExactPropagator:
 
     def initial_state(self, node: int) -> EditState:
         neigh, _ = self.row(node)
-        return EditState(node, neigh, np.array([], dtype=np.int64))
+        return EditState(node, neigh, np.array([], dtype=np.int64),
+                         np.array([], dtype=np.int64))
 
     # ------------------------------------------------------------------ local update
     def local_z(self, state: EditState, h0: np.ndarray) -> np.ndarray:

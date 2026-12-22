@@ -50,9 +50,15 @@ class AttackRow:
     displacement: float
     injected_objects: int
     halted: bool = False
+    added_objects: tuple = ()       # object IDs injected at this budget (relation re-extraction)
+    added_tokens: tuple = ()        # etype tokens of injected edges (relation re-extraction)
+    new_ball_snorm: float = 0.0     # ball s_norm of the modified embedding (S_emb for Project A)
 
     def to_dict(self) -> dict:
-        return dict(self.__dict__)
+        d = dict(self.__dict__)
+        d["added_objects"] = list(self.added_objects)
+        d["added_tokens"] = list(self.added_tokens)
+        return d
 
 
 def _score(g: ExactPropagator, target: Target, state: EditState, objective: str) -> tuple[float, np.ndarray]:
@@ -84,8 +90,8 @@ def _expand_beam(g: ExactPropagator, target: Target, beam: list[tuple[float, Edi
         return []
     scored: dict[tuple, tuple[float, EditState, np.ndarray]] = {}
     for _value, state, _z in beam:
-        for obj, _token in pool.sample(rng, candidates):
-            trial = state.with_added(int(obj))
+        for obj, token in pool.sample(rng, candidates):
+            trial = state.with_added(int(obj), int(token))
             if trial is state:
                 continue                          # duplicate of an existing edge: no graph edit
             value, z = _score(g, target, trial, objective)
@@ -144,6 +150,11 @@ def attack_node(g: ExactPropagator, target: Target, pool: EdgePool, budgets,
                 beam_states = prev_beam
             # record the best state reached at this budget (lowest score = closest to centroid)
             value, best_state, z_state = min(beam_states, key=lambda t: t[0])
+            added_objs = tuple(int(x) for x in best_state.added) if best_state.added is not None else ()
+            added_toks = tuple(int(x) for x in best_state.added_tokens) if best_state.added_tokens is not None else ()
+            # ball s_norm of the modified embedding (S_emb for Project A's combined score)
+            ball_dist = float(np.linalg.norm(z_state - target.mu))
+            new_ball_snorm = ball_dist / max(target.radius, config.RADIUS_FLOOR)
             rows.append(AttackRow(
                 node=target.node, identity=target.identity, strategy=strategy, objective=objective,
                 budget=int(budget), n_events=0,
@@ -151,6 +162,9 @@ def attack_node(g: ExactPropagator, target: Target, pool: EdgePool, budgets,
                 new_distance=float(value), new_snorm=float(value / max(target.radius, config.RADIUS_FLOOR)),
                 displacement=float(np.linalg.norm(z_state - orig_z)),
                 injected_objects=int(best_state.added.size),
+                added_objects=added_objs,
+                added_tokens=added_toks,
+                new_ball_snorm=float(new_ball_snorm),
                 halted=bool(halted),
             ))
         if best_rows is None or rows[-1].new_distance < best_rows[-1].new_distance:
