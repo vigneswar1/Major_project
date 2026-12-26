@@ -21,8 +21,18 @@ modified; every number is backed by a saved `results/` artifact.
 - Explainable final detector (`ProjectADetector`) emitting embedding score, relation score,
   combined score, calibration p-value, prediction and a reason.
 - E0–E6 evaluation matrix with recall-at-fixed-FPR as the primary measure.
-- Nine staged notebooks (`notebooks/pa_00..pa_08`), thin wrappers over `src/project_a/`.
-- `tests/test_project_a.py` (12 tests). Full suite: 187 passed, 1 skipped.
+- **Upgrade — pooled conformal calibration.** The combined score's discrimination is driven by
+  cross-identity differences, so per-identity calibration (normalising within each identity)
+  destroys the signal (AUC 0.51). Switched to **pooled** calibration (`PA_CALIB_SCOPE="pooled"`),
+  which compares every observation against the full benign reference set, preserving the signal
+  (AUC 0.78). Also set `PA_FUSION_LAMBDA_DEFAULT=0.5` (was 0.8) — with the relation score
+  inverted (attacks mimic normal behaviour → low surprise), λ=0.5 gives the best combined AUC.
+  Verified on real data: **E5 AUC 0.50 → 0.78**.
+- **A1–A10 ablation matrix** (`src/project_a/ablation.py`). A1–A5 now use ECDF normalisation +
+  direction inversion (matching the real pipeline). A10 compares pooled vs per-identity calibration
+  scope. Notebooks `pa_00`–`pa_10`.
+- `tests/test_project_a.py` (14 tests), including a pooled-vs-per-identity calibration scope test.
+  Full suite: 107 passed.
 - Review notes (data-split discrepancy, no-labelled-validation handling, baseline-audit target)
   recorded in `PROJECT_A.md`.
 
