@@ -235,46 +235,64 @@ def run_ablations(
     # cross-identity ranking); per-identity normalizes within each identity
     # (destroys the cross-identity signal).  When calibration_scores is given,
     # both variants are computed; otherwise a note row is emitted.
+    #
+    # The p-values are computed with a vectorised searchsorted (O(n log m))
+    # rather than a per-row Python loop (O(n*m)), which would be far too slow
+    # for the full test cohort.
     if calibration_scores is not None and len(calibration_scores):
         comb_for_cal = comb_full
         rng = np.random.default_rng(config.ATTACK_RNG_SEED)
 
+        def _vec_pvalues(test_scores, ref_scores, u_arr):
+            """Vectorised smoothed Vovk p-values via searchsorted."""
+            ref = np.sort(np.asarray(ref_scores, dtype=np.float64))
+            m = ref.size
+            if m == 0:
+                return np.ones(len(test_scores))
+            ts = np.asarray(test_scores, dtype=np.float64)
+            pos_right = np.searchsorted(ref, ts, side="right")
+            pos_left = np.searchsorted(ref, ts, side="left")
+            gt = m - pos_right          # count of ref scores > test score
+            eq = pos_right - pos_left    # count of exact ties
+            u = np.clip(np.asarray(u_arr, dtype=np.float64), 0.0, 1.0 - 1e-12)
+            return (gt + u * (eq + 1.0)) / (m + 1.0)
+
         # pooled p-values (every row against the full reference set)
-        pv_pooled = np.array([
-            conformal.smoothed_pvalue(calibration_scores, float(comb_for_cal[i]),
-                                      float(rng.uniform(0.0, 1.0)))
-            for i in range(len(comb_for_cal))
-        ]) if config.SMOOTHED_CONFORMAL else np.array([
-            conformal.conformal_pvalue(calibration_scores, float(comb_for_cal[i]))
-            for i in range(len(comb_for_cal))
-        ])
-        # score = -p_value (higher = more anomalous)
+        u_pooled = rng.uniform(0.0, 1.0, size=len(comb_for_cal))
+        pv_pooled = (_vec_pvalues(comb_for_cal, calibration_scores, u_pooled)
+                     if config.SMOOTHED_CONFORMAL
+                     else np.array([conformal.conformal_pvalue(calibration_scores, float(s))
+                                     for s in comb_for_cal]))
         pooled_score = -pv_pooled
 
         # per-identity p-values (each row against its own identity's reference)
-        pv_per_id = np.ones(len(comb_for_cal))
         if calibration_identities is not None and len(calibration_identities):
             cal_ids = np.asarray(calibration_identities, dtype=object)
-            # build per-identity reference groups from the calibration set
             per_id_groups: dict[str, np.ndarray] = {}
             for cid in np.unique(cal_ids):
-                m = cal_ids == cid
-                per_id_groups[str(cid)] = calibration_scores[m]
-            for i in range(len(comb_for_cal)):
-                ident = str(identities[i])
-                grp = per_id_groups.get(ident, calibration_scores)
-                pv_per_id[i] = (conformal.smoothed_pvalue(grp, float(comb_for_cal[i]),
-                                                          float(rng.uniform(0.0, 1.0)))
-                                if config.SMOOTHED_CONFORMAL
-                                else conformal.conformal_pvalue(grp, float(comb_for_cal[i])))
+                m_mask = cal_ids == cid
+                per_id_groups[str(cid)] = calibration_scores[m_mask]
+            pv_per_id = np.ones(len(comb_for_cal))
+            for ident in np.unique(identities):
+                row_mask = identities == ident
+                if not row_mask.any():
+                    continue
+                grp = per_id_groups.get(str(ident), calibration_scores)
+                u_grp = rng.uniform(0.0, 1.0, size=int(row_mask.sum()))
+                pv_per_id[row_mask] = (
+                    _vec_pvalues(comb_for_cal[row_mask], grp, u_grp)
+                    if config.SMOOTHED_CONFORMAL
+                    else np.array([conformal.conformal_pvalue(grp, float(s))
+                                     for s in comb_for_cal[row_mask]]))
+            per_id_score = -pv_per_id
         else:
             # fallback: use the global reference for every row
-            for i in range(len(comb_for_cal)):
-                pv_per_id[i] = (conformal.smoothed_pvalue(calibration_scores, float(comb_for_cal[i]),
-                                                          float(rng.uniform(0.0, 1.0)))
-                                if config.SMOOTHED_CONFORMAL
-                                else conformal.conformal_pvalue(calibration_scores, float(comb_for_cal[i])))
-        per_id_score = -pv_per_id
+            u_fallback = rng.uniform(0.0, 1.0, size=len(comb_for_cal))
+            pv_per_id = (_vec_pvalues(comb_for_cal, calibration_scores, u_fallback)
+                         if config.SMOOTHED_CONFORMAL
+                         else np.array([conformal.conformal_pvalue(calibration_scores, float(s))
+                                         for s in comb_for_cal]))
+            per_id_score = -pv_per_id
 
         rows.append(_metrics_row("A10_pooled_calibration", pooled_score, labels, identities))
         rows.append(_metrics_row("A10_per_identity_calibration", per_id_score, labels, identities))

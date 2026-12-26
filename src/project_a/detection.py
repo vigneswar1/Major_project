@@ -90,21 +90,48 @@ class ProjectADetector:
             per_identity = cal.get("per_identity_scores", {})
             global_scores = cal.get("calibration_scores", np.array([]))
             scope = cal.get("scope", config.PA_CALIB_SCOPE)
-            # Phase 5 fix: use the same smoothed conformal p-value as calibration.
+            # Vectorised smoothed conformal p-values via searchsorted (O(n log m))
+            # instead of a per-row Python loop (O(n*m)), which is far too slow
+            # for the full test cohort.
             rng = np.random.default_rng(config.ATTACK_RNG_SEED)
-            p_value = np.ones(n, dtype=np.float64)
-            for row in range(n):
-                identity = str(ids[row])
-                if scope == "per_identity":
-                    scores_i = per_identity.get(identity, global_scores)
-                else:  # pooled: every row uses the full calibration score set
-                    scores_i = global_scores
-                if scores_i.size:
-                    if config.SMOOTHED_CONFORMAL:
-                        p_value[row] = conformal.smoothed_pvalue(
-                            scores_i, float(combined[row]), float(rng.uniform(0.0, 1.0)))
-                    else:
-                        p_value[row] = conformal.conformal_pvalue(scores_i, float(combined[row]))
+
+            def _vec_pvalues(test_scores, ref_scores, u_arr):
+                ref = np.sort(np.asarray(ref_scores, dtype=np.float64))
+                m = ref.size
+                if m == 0:
+                    return np.ones(len(test_scores))
+                ts = np.asarray(test_scores, dtype=np.float64)
+                pos_right = np.searchsorted(ref, ts, side="right")
+                pos_left = np.searchsorted(ref, ts, side="left")
+                gt = m - pos_right          # count of ref scores > test score
+                eq = pos_right - pos_left    # count of exact ties
+                u = np.clip(np.asarray(u_arr, dtype=np.float64), 0.0, 1.0 - 1e-12)
+                return (gt + u * (eq + 1.0)) / (m + 1.0)
+
+            if scope == "per_identity":
+                p_value = np.ones(n, dtype=np.float64)
+                for ident in np.unique(ids):
+                    row_mask = ids == ident
+                    if not row_mask.any():
+                        continue
+                    scores_i = per_identity.get(str(ident), global_scores)
+                    if scores_i.size:
+                        u_grp = rng.uniform(0.0, 1.0, size=int(row_mask.sum()))
+                        p_value[row_mask] = (
+                            _vec_pvalues(combined[row_mask], scores_i, u_grp)
+                            if config.SMOOTHED_CONFORMAL
+                            else np.array([
+                                conformal.conformal_pvalue(scores_i, float(s))
+                                for s in combined[row_mask]
+                            ]))
+            else:  # pooled: every row uses the full calibration score set
+                u_all = rng.uniform(0.0, 1.0, size=n)
+                p_value = (_vec_pvalues(combined, global_scores, u_all)
+                           if config.SMOOTHED_CONFORMAL
+                           else np.array([
+                               conformal.conformal_pvalue(global_scores, float(s))
+                               for s in combined
+                           ]))
             flagged = p_value <= config.PA_CALIB_ALPHA
 
         reasons = []
