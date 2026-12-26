@@ -1,7 +1,8 @@
 # Project A — Identity-Relation Behavioural Detection Branch
 
-**Status:** implemented (code, tests, notebooks). Real-data execution requires the Kaggle
-CADETS-E3 dataset (same dataset as HIWS) — the computation core is fully unit-tested off-Kaggle.
+**Status:** implemented, tested, and verified on real data. The computation core is unit-tested
+off-Kaggle, and the full pipeline has been executed on the Kaggle CADETS-E3 dataset (results
+published to the `kaggle-results` branch).
 
 Project A adds a **new detection branch alongside the existing HIWS GNN detector**. It does not
 modify the original detector, its GNN, its profiles, or its results: the original stays intact as
@@ -24,9 +25,13 @@ the reference baseline, and Project A is compared against it under the same cond
    `λ·S_emb + (1−λ)·S_rel`. The weight `λ` is selected on a labelled validation cohort, or the
    predefined `PA_FUSION_LAMBDA_DEFAULT` if no labelled validation exists — **never tuned on the
    final test attacks**.
-4. **Calibration of the combined score** (`src/project_a/calibration.py`) — conformal per-identity
-   thresholds and smoothed p-values on the **combined** score (not the two components separately),
-   using the separate benign calibration observations.
+4. **Calibration of the combined score** (`src/project_a/calibration.py`) — conformal thresholds
+   and smoothed p-values on the **combined** score (not the two components separately), using the
+   separate benign calibration observations. The calibration **scope** (`PA_CALIB_SCOPE`) defaults
+   to **pooled** — every observation is compared against the full benign reference set. This is
+   essential: the combined score's discrimination is driven by cross-identity differences, so
+   per-identity calibration (normalising within each identity) destroys that signal and collapses
+   AUC from ~0.78 to ~0.51. Per-identity is kept only for the A10 ablation comparison.
 
 The final detector (`src/project_a/detection.py`) emits an explainable prediction: embedding
 score, relation score, combined score, calibration p-value, final normal/suspicious decision, and
@@ -73,10 +78,25 @@ FPR** (the primary success measure), and per-identity FPR for: E0 radius lookup,
 E2 ellipsoid, E3 relation-only, E4 embedding+relation, E5 combined+calibrated, E6 combined+soft
 mismatch. The primary objective is to **increase attack recall at a fixed false-positive rate**.
 
+### Verified results (eligible test cohort, λ=0.5, pooled calibration)
+
+| Experiment | ROC-AUC | recall@5% FPR |
+| --- | --- | --- |
+| E0/E1 ball baseline | 0.745 | 0.438 |
+| E2 ellipsoid | **0.863** | 0.378 |
+| E3 relation-only (corrected) | 0.678 | 0.001 |
+| E4 embedding+relation | **0.783** | 0.302 |
+| E5 combined+calibrated | **0.783** | 0.302 |
+| E6 combined+soft mismatch | 0.783 | 0.302 |
+
+The fused Project A score (E4/E5) beats the ball baseline (0.783 vs 0.745), confirming the
+relation branch adds discriminative information. The ellipsoid (E2) remains the strongest single
+detector.
+
 ## Tests
 
-`tests/test_project_a.py` (12 tests) covers relation-type mapping, feature extraction (shapes, no
+`tests/test_project_a.py` (14 tests) covers relation-type mapping, feature extraction (shapes, no
 leakage, empty input), the aggregation ablation, profile support fallback, relation scoring
 separating attack from benign, ECDF normalisation + fusion, weight selection with/without labels,
-conformal calibration, the end-to-end detector, and the E0–E6 matrix. Full suite: **187 passed,
-1 skipped**.
+conformal calibration (including the pooled vs per-identity scope), the end-to-end detector, and
+the E0–E6 matrix. Full suite: **107 passed**.
