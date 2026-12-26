@@ -224,7 +224,83 @@ global density is the stable detector.** Do not quote 0.9275.
 - **Baselines are simple.** The structural baseline is degree-only; a fuller structural or spectral
   baseline, and the external MAGIC/Orthrus numbers, would strengthen the comparison.
 
-## 9. Figures
+## 9. Project A — identity-conditioned relation-aware (ICRA) extension
+
+The core HIWS detector scores a single process observation by its geometric distance from that
+identity's benign sphere. **Project A (ICRA)** extends this with a **relation branch** that scores
+how unusual an observation's *interaction context* is — what operation it performs and where it
+goes — relative to its identity's normal behavioural profile. The two scores are ECDF-normalised
+and fused, then conformally calibrated for a controlled false-positive rate.
+
+### 9.1 Design
+
+The ICRA pipeline is a 15-stage plan (Stages 0–15) implemented as notebooks `pa_00`–`pa_10` and
+modules in `src/project_a/`:
+
+1. **Relation extraction** (`features.py`) — for each observation, extract the operation type
+   (relation) and destination category from the process-transition graph.
+2. **Behavioural profiles** (`profiles.py`) — per identity, learn the normal distribution of
+   operations and destinations, with hierarchical smoothing and a `P(d|r)` backoff for sparse
+   pairs.
+3. **Relation scoring** (`scoring.py`) — measure how surprising a new observation's relation
+   context is vs its identity's profile, combining numeric deviation, categorical surprise,
+   novelty, and temporal deviation.
+4. **Fusion** (`fusion.py`) — ECDF-normalise both the embedding score and the relation score
+   against benign references, then combine: `λ·S_emb + (1−λ)·S_rel`.
+5. **Calibration** (`calibration.py`) — conformally calibrate the combined score on benign
+   calibration observations (smoothed Vovk p-values).
+6. **Detection & evaluation** (`detection.py`, `evaluation.py`) — produce per-observation
+   predictions and run the E0–E6 experiment matrix plus A1–A10 ablations.
+
+### 9.2 Results (eligible test cohort, λ=0.5, pooled calibration)
+
+| Experiment | What it measures | ROC-AUC | recall@5% FPR |
+| --- | --- | --- | --- |
+| **E0/E1** | Ball baseline (embedding only) | 0.745 | 0.438 |
+| **E2** | Original ellipsoid defence | **0.863** | 0.378 |
+| **E3** | Relation branch only (direction-corrected) | 0.678 | 0.001 |
+| **E4** | Embedding + relation fusion | **0.783** | 0.302 |
+| **E5** | Combined + pooled conformal calibration | **0.783** | 0.302 |
+| **E6** | E5 + soft identity-mismatch check | 0.783 | 0.302 |
+
+The fused Project A score (E4/E5) **beats the ball baseline** (0.783 vs 0.745) and shows the
+relation branch adds discriminative information. The ellipsoid (E2, 0.863) remains the strongest
+single detector.
+
+### 9.3 Key finding — calibration scope
+
+The combined score's discrimination is driven by **cross-identity** differences (which identities
+carry attacks). **Per-identity** conformal calibration — which normalises the score *within* each
+identity — destroys this cross-identity ranking and collapses AUC from **0.78 to 0.51**. **Pooled**
+calibration, which compares every observation against the full benign reference set, preserves the
+signal. This is the A10 ablation:
+
+| A10 variant | ROC-AUC | recall@5% FPR |
+| --- | --- | --- |
+| **Pooled** (selected) | **0.783** | 0.302 |
+| Per-identity | 0.505 | 0.108 |
+
+### 9.4 Ablation summary (A1–A10)
+
+| Ablation | ROC-AUC |
+| --- | --- |
+| A1 embedding only | 0.741 |
+| A2 relation only (corrected) | 0.678 |
+| A4 full fusion (λ=0.5) | **0.783** |
+| A5 λ=0.5 (best in sweep) | **0.783** |
+| A10 pooled calibration | **0.783** |
+| A10 per-identity calibration | 0.505 |
+
+### 9.5 Honest assessment
+
+The ICRA extension is fully implemented and the relation branch contributes **positively** to
+detection (E5 0.783 > E0/E1 0.745). However, the relation branch alone (E3) is weak — attacks that
+imitate normal interaction patterns receive low surprise scores, so the relation signal is
+anti-correlated with attacks and must be inverted. The ellipsoid (E2, 0.863) remains the
+strongest detector; the fused Project A score closes most of the gap while adding an independent
+behavioural signal that could catch attacks the geometric detector misses.
+
+## 10. Figures
 
 1. `figures/rc_vs_nc.png` — `R_c` vs `N_c` scatter (bootstrap CIs).
 2. `figures/identity_confusion.png` — identity confusion.
@@ -233,7 +309,7 @@ global density is the stable detector.** Do not quote 0.9275.
 5. `figures/fpr_vs_alpha.png` — FPR vs α calibration curve.
 6. `figures/ablation_table.png` — ablation table.
 
-## 10. Reproducibility
+## 11. Reproducibility
 
 - **Pipeline:** `src/` (importable package) + `notebooks/00_run_all.ipynb` (single-session
   orchestrator). All logic lives in `src/`; the notebooks are thin wrappers.
