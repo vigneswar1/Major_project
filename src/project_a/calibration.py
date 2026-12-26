@@ -76,24 +76,43 @@ def calibrate_combined(combined_scores, identities,
             group = scores  # pooled calibration scores
         per_identity_scores[str(identity)] = group
 
+    # Vectorised smoothed conformal p-values via searchsorted (O(n log m))
+    # instead of a per-row Python loop (O(n*m)).
+    def _vec_pvalues(test_scores, ref_scores, u_arr):
+        ref = np.sort(np.asarray(ref_scores, dtype=np.float64))
+        m = ref.size
+        if m == 0:
+            return np.ones(len(test_scores))
+        ts = np.asarray(test_scores, dtype=np.float64)
+        pos_right = np.searchsorted(ref, ts, side="right")
+        pos_left = np.searchsorted(ref, ts, side="left")
+        gt = m - pos_right          # count of ref scores > test score
+        eq = pos_right - pos_left    # count of exact ties
+        u = np.clip(np.asarray(u_arr, dtype=np.float64), 0.0, 1.0 - 1e-12)
+        return (gt + u * (eq + 1.0)) / (m + 1.0)
+
     if scope == "per_identity":
         for identity in np.unique(ids):
             mask = ids == identity
             group = per_identity_scores[str(identity)]
-            for row_idx in np.flatnonzero(mask):
-                s = float(scores[row_idx])
+            row_idxs = np.flatnonzero(mask)
+            if group.size:
+                u_grp = rng.uniform(0.0, 1.0, size=len(row_idxs))
                 if config.SMOOTHED_CONFORMAL:
-                    pvalues[row_idx] = conformal.smoothed_pvalue(group, s, float(rng.uniform(0.0, 1.0)))
+                    pvalues[row_idxs] = _vec_pvalues(scores[row_idxs], group, u_grp)
                 else:
-                    pvalues[row_idx] = conformal.conformal_pvalue(group, s)
+                    pvalues[row_idxs] = np.array([
+                        conformal.conformal_pvalue(group, float(s)) for s in scores[row_idxs]
+                    ])
     else:  # pooled: every row uses the full calibration score set
         global_scores = scores
-        for row_idx in range(len(scores)):
-            s = float(scores[row_idx])
-            if config.SMOOTHED_CONFORMAL:
-                pvalues[row_idx] = conformal.smoothed_pvalue(global_scores, s, float(rng.uniform(0.0, 1.0)))
-            else:
-                pvalues[row_idx] = conformal.conformal_pvalue(global_scores, s)
+        u_all = rng.uniform(0.0, 1.0, size=len(scores))
+        if config.SMOOTHED_CONFORMAL:
+            pvalues = _vec_pvalues(scores, global_scores, u_all)
+        else:
+            pvalues = np.array([
+                conformal.conformal_pvalue(global_scores, float(s)) for s in scores
+            ])
 
     return {
         "threshold": limits,
