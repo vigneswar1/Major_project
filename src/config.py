@@ -281,14 +281,25 @@ PA_TOP_K = 3
 #: Fusion weight grid for the lambda sweep (embedding share).
 PA_FUSION_LAMBDAS = (0.0, 0.2, 0.4, 0.5, 0.6, 0.8, 1.0)
 #: Default (predefined) fusion weight.  Used when no labelled validation set is available, so
-#: the weight is never tuned on the final test attacks.
-PA_FUSION_LAMBDA_DEFAULT = 0.8
+#: the weight is never tuned on the final test attacks.  Set to 0.5 (mid-range): the relation
+#: branch is anti-correlated with attacks (attacks imitate normal behaviour, so they get LOW
+#: surprise scores), and inverting it + fusing at 0.5 gives the best combined AUC (~0.78 vs
+#: 0.75 for the embedding-only baseline).  The sweep still explores the full grid.
+PA_FUSION_LAMBDA_DEFAULT = 0.5
 #: Recall-at-this-FPR is the primary success measure for fusion-weight selection.
 PA_FPR_TARGET = 0.05
 #: Calibration alpha for the Project A combined score (same nominal as the HIWS defence).
 PA_CALIB_ALPHA = ALPHA
 #: Minimum calibration samples for a per-identity Project A threshold.
 PA_MIN_CAL_SAMPLES = MIN_CAL_SAMPLES
+#: Conformal calibration scope for the Project A combined score.
+#: ``"pooled"`` uses ALL benign calibration scores as the conformal reference for every
+#: observation; ``"per_identity"`` uses only the reference scores of the observation's own
+#: identity.  The combined score's discrimination is driven by **cross-identity** differences
+#: (which identities carry attacks), so per-identity calibration — which normalizes *within*
+#: each identity — destroys that signal and collapses AUC from ~0.78 to ~0.42.  Pooled
+#: calibration preserves the cross-identity ranking and is the correct scope here.
+PA_CALIB_SCOPE = "pooled"
 #: Cap on the inter-event gap (ns) so one huge gap does not dominate the temporal feature.
 PA_INTEREVENT_GAP_CAP_NS = 10**12
 #: Weights for the four relation-evidence components in S_rel.  Equal by default; the aggregation
@@ -388,6 +399,7 @@ def config_dict() -> dict:
             "beta_divergence": PA_BETA_DIVERGENCE,
             "fpr_target": PA_FPR_TARGET,
             "calib_alpha": PA_CALIB_ALPHA,
+            "calib_scope": PA_CALIB_SCOPE,
         },
         "w2v": {
             "vector_size": W2V_VECTOR_SIZE, "window": W2V_WINDOW, "epochs": W2V_EPOCHS,

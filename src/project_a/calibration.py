@@ -33,8 +33,9 @@ from ..detector import conformal
 def calibrate_combined(combined_scores, identities,
                        alpha: float = config.PA_CALIB_ALPHA,
                        min_samples: int = config.PA_MIN_CAL_SAMPLES,
+                       scope: str | None = None,
                        rng: np.random.Generator | None = None) -> dict:
-    """Fit per-identity conformal thresholds + smoothed p-values on the combined score.
+    """Fit conformal thresholds + smoothed p-values on the combined score.
 
     Returns ``threshold`` (per-row limit), ``p_value``, ``flagged`` (``p_value <= alpha``), the
     :class:`~src.detector.conformal.ThresholdModel`, and the calibration score arrays
@@ -43,11 +44,24 @@ def calibrate_combined(combined_scores, identities,
     The p-value uses the smoothed Vovk form when :data:`config.SMOOTHED_CONFORMAL` is on, so tied
     combined scores do not collapse the ranking.  The **same** smoothed p-value is used at
     inference time by :meth:`ProjectADetector.score`.
+
+    **Calibration scope.** ``scope`` selects the conformal reference:
+
+    * ``"pooled"`` (default, :data:`config.PA_CALIB_SCOPE`) — every observation is compared
+      against the **full** set of benign calibration scores.  The combined score's discrimination
+      is driven by cross-identity differences, so pooling preserves that signal.
+    * ``"per_identity"`` — each observation is compared only against its own identity's
+      calibration scores.  This normalizes within identity and destroys the cross-identity
+      ranking, so it is kept only for the ablation comparison.
+
+    ``scope`` defaults to :data:`config.PA_CALIB_SCOPE` when not given.
     """
     scores = np.asarray(combined_scores, dtype=np.float64)
     ids = np.asarray(identities, dtype=object)
     if len(scores) != len(ids):
         raise ValueError("combined_scores and identities differ in length")
+    if scope is None:
+        scope = config.PA_CALIB_SCOPE
 
     thresholds = conformal.fit_thresholds(scores, ids, alpha=alpha, min_samples=min_samples)
     limits = thresholds.array_for(ids)
@@ -61,12 +75,25 @@ def calibrate_combined(combined_scores, identities,
         if group.size < min_samples:
             group = scores  # pooled calibration scores
         per_identity_scores[str(identity)] = group
-        for row_idx in np.flatnonzero(mask):
+
+    if scope == "per_identity":
+        for identity in np.unique(ids):
+            mask = ids == identity
+            group = per_identity_scores[str(identity)]
+            for row_idx in np.flatnonzero(mask):
+                s = float(scores[row_idx])
+                if config.SMOOTHED_CONFORMAL:
+                    pvalues[row_idx] = conformal.smoothed_pvalue(group, s, float(rng.uniform(0.0, 1.0)))
+                else:
+                    pvalues[row_idx] = conformal.conformal_pvalue(group, s)
+    else:  # pooled: every row uses the full calibration score set
+        global_scores = scores
+        for row_idx in range(len(scores)):
             s = float(scores[row_idx])
             if config.SMOOTHED_CONFORMAL:
-                pvalues[row_idx] = conformal.smoothed_pvalue(group, s, float(rng.uniform(0.0, 1.0)))
+                pvalues[row_idx] = conformal.smoothed_pvalue(global_scores, s, float(rng.uniform(0.0, 1.0)))
             else:
-                pvalues[row_idx] = conformal.conformal_pvalue(group, s)
+                pvalues[row_idx] = conformal.conformal_pvalue(global_scores, s)
 
     return {
         "threshold": limits,
@@ -76,6 +103,7 @@ def calibrate_combined(combined_scores, identities,
         "thresholds": thresholds,
         "per_identity_scores": per_identity_scores,
         "calibration_scores": scores,
+        "scope": scope,
     }
 
 

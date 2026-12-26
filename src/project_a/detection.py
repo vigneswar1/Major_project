@@ -89,12 +89,16 @@ class ProjectADetector:
             cal = self.calibration
             per_identity = cal.get("per_identity_scores", {})
             global_scores = cal.get("calibration_scores", np.array([]))
+            scope = cal.get("scope", config.PA_CALIB_SCOPE)
             # Phase 5 fix: use the same smoothed conformal p-value as calibration.
             rng = np.random.default_rng(config.ATTACK_RNG_SEED)
             p_value = np.ones(n, dtype=np.float64)
             for row in range(n):
                 identity = str(ids[row])
-                scores_i = per_identity.get(identity, global_scores)
+                if scope == "per_identity":
+                    scores_i = per_identity.get(identity, global_scores)
+                else:  # pooled: every row uses the full calibration score set
+                    scores_i = global_scores
                 if scores_i.size:
                     if config.SMOOTHED_CONFORMAL:
                         p_value[row] = conformal.smoothed_pvalue(
