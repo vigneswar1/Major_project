@@ -200,6 +200,51 @@ def test_calibrate_combined():
     assert np.corrcoef(scores, cal["p_value"])[0, 1] < 0
 
 
+def test_calibrate_combined_scope_pooled_vs_per_identity():
+    """Pooled scope uses ALL calibration scores; per-identity scope uses only the row's own.
+
+    With a cross-identity signal (identity 'a' carries the anomalies), pooled calibration
+    preserves the ranking while per-identity calibration destroys it.
+    """
+    rng = np.random.default_rng(7)
+    # identity 'a' has systematically higher scores (the cross-identity signal)
+    scores_a = rng.uniform(0.6, 1.0, 100)
+    scores_b = rng.uniform(0.0, 0.4, 100)
+    scores = np.concatenate([scores_a, scores_b])
+    ids = np.array(["a"] * 100 + ["b"] * 100, dtype=object)
+
+    pooled = calibrate_combined(scores, ids, scope="pooled")
+    per_id = calibrate_combined(scores, ids, scope="per_identity")
+
+    # Both produce valid p-values and flags
+    assert 0.0 <= pooled["p_value"].min() and pooled["p_value"].max() <= 1.0
+    assert 0.0 <= per_id["p_value"].min() and per_id["p_value"].max() <= 1.0
+    assert pooled["flagged"].dtype == bool and per_id["flagged"].dtype == bool
+
+    # scope is stored in the result
+    assert pooled["scope"] == "pooled"
+    assert per_id["scope"] == "per_identity"
+
+    # Pooled: identity 'a' rows (high scores) get LOW p-values (more anomalous)
+    a_mask = ids == "a"
+    pooled_a_mean_p = pooled["p_value"][a_mask].mean()
+    pooled_b_mean_p = pooled["p_value"][~a_mask].mean()
+    assert pooled_a_mean_p < pooled_b_mean_p, (
+        "pooled calibration should rank identity 'a' (high scores) as more anomalous")
+
+    # Per-identity: within each identity the p-values are spread, destroying the
+    # cross-identity separation (mean p-value is similar across identities).
+    per_id_a_mean_p = per_id["p_value"][a_mask].mean()
+    per_id_b_mean_p = per_id["p_value"][~a_mask].mean()
+    # per-identity p-values are uniform-ish within each group, so the cross-identity
+    # separation is much smaller than pooled
+    assert abs(per_id_a_mean_p - per_id_b_mean_p) < abs(pooled_a_mean_p - pooled_b_mean_p)
+
+    # Default scope matches the config default
+    default_cal = calibrate_combined(scores, ids)
+    assert default_cal["scope"] == config.PA_CALIB_SCOPE
+
+
 # --- end-to-end detector -------------------------------------------------------------
 def test_project_a_detector_end_to_end(scenario):
     out = extract_relation_features(scenario["edges"], scenario["node_types"],
