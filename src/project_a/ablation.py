@@ -3,7 +3,7 @@
 Isolates the contribution of each design choice so the final results can be
 attributed to a specific component rather than to the whole pipeline.
 
-The plan defines nine ablations (A1–A9):
+The plan defines nine ablations (A1–A9), plus A10 for the calibration scope:
 
 A1  embedding branch only          - how strong is existing HIWS?
 A2  relation branch only           - can relation profiles detect unusual interactions?
@@ -14,6 +14,7 @@ A6  maximum vs top-k mean          - which relation aggregation is useful?
 A7  identity-conditioned vs operation-only profiles - does identity conditioning help?
 A8  exact destination vs typed destination - how does destination granularity affect performance?
 A9  different support thresholds   - how do sparse identities affect reliability?
+A10 calibration scope              - pooled vs per-identity conformal calibration
 
 Each ablation is evaluated on the **same eligible test cohort** with the same
 labels and identities used by :mod:`src.project_a.evaluation`.
@@ -24,8 +25,10 @@ import numpy as np
 import pandas as pd
 
 from .. import config
+from ..detector import conformal
 from ..eval import metrics
 from .evaluation import _metrics_row, eligible_test_cohort
+from .fusion import ecdf_normalize, detect_direction, fuse_scores
 
 #: Ablation matrix. Each row maps an ablation id to its human description.
 ABLATIONS = (
@@ -38,6 +41,7 @@ ABLATIONS = (
     ("A7_identity_conditioning", "Identity-conditioned vs operation-only profiles"),
     ("A8_destination_granularity", "Exact destination context vs coarse typed category"),
     ("A9_support_threshold", "Different minimum support thresholds for sparse identities"),
+    ("A10_calibration_scope", "Pooled vs per-identity conformal calibration scope"),
 )
 
 
@@ -48,9 +52,13 @@ def run_ablations(
     identities: np.ndarray,
     lambda_values: tuple = config.PA_FUSION_LAMBDAS,
     fpr_target: float = config.PA_FPR_TARGET,
+    emb_reference: np.ndarray | None = None,
+    rel_reference: np.ndarray | None = None,
+    calibration_scores: np.ndarray | None = None,
+    calibration_identities: np.ndarray | None = None,
     frozen_thresholds: dict | None = None,
 ) -> pd.DataFrame:
-    """Run the A1–A9 ablation matrix and return a metrics table.
+    """Run the A1–A10 ablation matrix and return a metrics table.
 
     Parameters
     ----------
@@ -66,6 +74,20 @@ def run_ablations(
         Candidate fusion weights for the A5 sensitivity sweep.
     fpr_target
         Target false-positive rate for recall-at-FPR.
+    emb_reference
+        Optional benign ECDF reference for the embedding score.  When given,
+        A4–A5 use ECDF-normalised scores (matching the real pipeline) instead
+        of raw linear combinations.
+    rel_reference
+        Optional benign ECDF reference for the relation score.
+    calibration_scores
+        Optional benign combined-score reference used for the A10 calibration
+        scope comparison.  When given, A10 computes both pooled and
+        per-identity conformal p-values on the fused score.
+    calibration_identities
+        Optional per-row identities for the calibration reference scores.
+        Used by A10 to group the reference scores by identity for the
+        per-identity calibration variant.
     frozen_thresholds
         Optional ``{ablation_id: threshold}`` mapping for decision metrics.
     """
@@ -75,25 +97,46 @@ def run_ablations(
     identities = np.asarray(identities, dtype=object)
     rows: list[dict] = []
 
-    # --- A1: embedding branch only ---------------------------------------
-    rows.append(_metrics_row("A1_embedding_only", emb_score, labels, identities))
+    # Detect the relation-score direction so the fusion matches the pipeline:
+    # attacks that imitate normal behaviour get LOW surprise (anti-correlated),
+    # so the relation score is inverted before fusion.
+    rel_direction = detect_direction(rel_score, labels)
 
-    # --- A2: relation branch only ---------------------------------------
-    rows.append(_metrics_row("A2_relation_only", rel_score, labels, identities))
+    # ECDF-normalise when references are available (matches the real pipeline).
+    if emb_reference is not None:
+        emb_norm = ecdf_normalize(emb_score, emb_reference)
+    else:
+        emb_norm = emb_score
+    if rel_reference is not None:
+        rel_norm = ecdf_normalize(rel_score, rel_reference)
+    else:
+        rel_norm = rel_score
+
+    # --- A1: embedding branch only --------------------------------------
+    rows.append(_metrics_row("A1_embedding_only", emb_norm, labels, identities))
+
+    # --- A2: relation branch only --------------------------------------
+    # Report the direction-corrected relation score so the anti-correlation
+    # is visible (the raw relation score is anti-correlated with attacks).
+    rel_corrected = fuse_scores(np.zeros_like(rel_norm), rel_norm, 0.0,
+                                None, None, rel_direction=rel_direction)
+    rows.append(_metrics_row("A2_relation_only", rel_corrected, labels, identities))
 
     # --- A3: fusion without relation (lambda = 1) -----------------------
-    comb_no_rel = 1.0 * emb_score
+    comb_no_rel = 1.0 * emb_norm
     rows.append(_metrics_row("A3_fusion_no_relation", comb_no_rel, labels, identities))
 
     # --- A4: full fusion with the default selected lambda ----------------
     lam_default = config.PA_FUSION_LAMBDA_DEFAULT
-    comb_full = lam_default * emb_score + (1.0 - lam_default) * rel_score
+    comb_full = fuse_scores(emb_norm, rel_norm, lam_default,
+                            None, None, rel_direction=rel_direction)
     rows.append(_metrics_row("A4_full_fusion", comb_full, labels, identities))
 
     # --- A5: lambda sensitivity sweep ------------------------------------
     # Each lambda produces one row so the sensitivity is visible per weight.
     for lam in lambda_values:
-        comb_lam = float(lam) * emb_score + (1.0 - float(lam)) * rel_score
+        comb_lam = fuse_scores(emb_norm, rel_norm, float(lam),
+                               None, None, rel_direction=rel_direction)
         rows.append(_metrics_row(
             f"A5_lambda_{lam:.1f}", comb_lam, labels, identities,
         ))
@@ -185,6 +228,71 @@ def run_ablations(
         "worst_identity": "compare A2 vs alternative support re-fit",
         "worst_identity_fpr": float("nan"),
     })
+
+    # --- A10: calibration scope -------------------------------------------
+    # Compare pooled vs per-identity conformal calibration on the fused score.
+    # Pooled uses ALL benign calibration scores as the reference (preserves the
+    # cross-identity ranking); per-identity normalizes within each identity
+    # (destroys the cross-identity signal).  When calibration_scores is given,
+    # both variants are computed; otherwise a note row is emitted.
+    if calibration_scores is not None and len(calibration_scores):
+        comb_for_cal = comb_full
+        rng = np.random.default_rng(config.ATTACK_RNG_SEED)
+
+        # pooled p-values (every row against the full reference set)
+        pv_pooled = np.array([
+            conformal.smoothed_pvalue(calibration_scores, float(comb_for_cal[i]),
+                                      float(rng.uniform(0.0, 1.0)))
+            for i in range(len(comb_for_cal))
+        ]) if config.SMOOTHED_CONFORMAL else np.array([
+            conformal.conformal_pvalue(calibration_scores, float(comb_for_cal[i]))
+            for i in range(len(comb_for_cal))
+        ])
+        # score = -p_value (higher = more anomalous)
+        pooled_score = -pv_pooled
+
+        # per-identity p-values (each row against its own identity's reference)
+        pv_per_id = np.ones(len(comb_for_cal))
+        if calibration_identities is not None and len(calibration_identities):
+            cal_ids = np.asarray(calibration_identities, dtype=object)
+            # build per-identity reference groups from the calibration set
+            per_id_groups: dict[str, np.ndarray] = {}
+            for cid in np.unique(cal_ids):
+                m = cal_ids == cid
+                per_id_groups[str(cid)] = calibration_scores[m]
+            for i in range(len(comb_for_cal)):
+                ident = str(identities[i])
+                grp = per_id_groups.get(ident, calibration_scores)
+                pv_per_id[i] = (conformal.smoothed_pvalue(grp, float(comb_for_cal[i]),
+                                                          float(rng.uniform(0.0, 1.0)))
+                                if config.SMOOTHED_CONFORMAL
+                                else conformal.conformal_pvalue(grp, float(comb_for_cal[i])))
+        else:
+            # fallback: use the global reference for every row
+            for i in range(len(comb_for_cal)):
+                pv_per_id[i] = (conformal.smoothed_pvalue(calibration_scores, float(comb_for_cal[i]),
+                                                          float(rng.uniform(0.0, 1.0)))
+                                if config.SMOOTHED_CONFORMAL
+                                else conformal.conformal_pvalue(calibration_scores, float(comb_for_cal[i])))
+        per_id_score = -pv_per_id
+
+        rows.append(_metrics_row("A10_pooled_calibration", pooled_score, labels, identities))
+        rows.append(_metrics_row("A10_per_identity_calibration", per_id_score, labels, identities))
+    else:
+        rows.append({
+            "experiment": "A10_calibration_scope_note",
+            "roc_auc": float("nan"),
+            "pr_auc": float("nan"),
+            "recall": float("nan"),
+            "precision": float("nan"),
+            "f1": float("nan"),
+            "fpr": float("nan"),
+            "recall_at_fpr": float("nan"),
+            "fpr_target": fpr_target,
+            "threshold": float("nan"),
+            "worst_identity": "pass calibration_scores to compare pooled vs per-identity",
+            "worst_identity_fpr": float("nan"),
+        })
 
     # Apply frozen thresholds when supplied.
     if frozen_thresholds:
