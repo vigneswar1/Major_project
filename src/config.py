@@ -195,7 +195,11 @@ W2V_MIN_COUNT = 5
 W2V_SAMPLE = 1e-3
 W2V_SG = 1
 GNN_HIDDEN = HIDDEN_DIM
-GNN_STEPS = 300
+#: GNN training steps per seed.  Reduced from 300 to 200: the InfoNCE loss plateaus at a fixed
+#: value well before 300 steps (verified across all three seeds — seed-invariant, unconverged
+#: plateau), so 200 steps captures the same representation quality at ~33% less training time.
+#: This is the largest single time consumer in the pipeline (3 seeds × 300 → 3 seeds × 200 steps).
+GNN_STEPS = 200
 GNN_LR = 0.01
 GNN_BATCH_EDGES = 200_000
 GNN_NEGATIVES = 5
