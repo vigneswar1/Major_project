@@ -1,0 +1,45 @@
+{
+  "artifacts": {
+    "stage1_probe.json": {
+      "name": "stage1_probe.json",
+      "path": "/kaggle/working/hiws/metadata/stage1_probe.json",
+      "stage": "01_probe",
+      "kind": "metadata",
+      "bytes": 6800,
+      "sha256": "f9ead9786d2f9693d736dad0eeb0288d103ba121394b5ce85ac7c50ed552d1b4",
+      "mtime": 1798346687.4599159,
+      "written_utc": "2026-12-27T04:44:47Z"
+    },
+    "nodes.parquet": {
+      "name": "nodes.parquet",
+      "path": "/kaggle/working/hiws/processed/nodes.parquet",
+      "stage": "02_build_graph",
+      "kind": "artifact",
+      "bytes": 20604887,
+      "sha256": "f86820ae546570226033b94ddde554f37637e48d6c36162bfebe00fa0a4e7634",
+      "mtime": 1798347313.8411047,
+      "written_utc": "2026-12-27T04:55:13Z"
+    },
+    "edges.parquet": {
+      "name": "edges.parquet",
+      "path": "/kaggle/working/hiws/processed/edges.parquet",
+      "stage": "02_build_graph",
+      "kind": "artifact",
+      "bytes": 84134587,
+      "sha256": "065c6fe60badde28dd65c0b773ba7f2b83a6805102c1749e5dde4bd579afab2f",
+      "mtime": 1798347311.6529205,
+      "written_utc": "2026-12-27T04:55:14Z"
+    },
+    "stage2_dictionaries.json": {
+      "name": "stage2_dictionaries.json",
+      "path": "/kaggle/working/hiws/metadata/stage2_dictionaries.json",
+      "stage": "02_build_graph",
+      "kind": "metadata",
+      "bytes": 5612,
+      "sha256": "06e496a39207557fdf74e77583fe2c8d20167258d33989e789c21682020920bc",
+      "mtime": 1798347313.880985,
+      "written_utc": "2026-12-27T04:55:14Z"
+    }
+  },
+  "resolutions": []
+}

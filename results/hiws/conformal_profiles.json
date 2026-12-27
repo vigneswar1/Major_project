@@ -1,0 +1,9 @@
+{
+  "thresholds": {
+    "alpha": 0.05,
+    "pooled_threshold": 0.8897483118477594,
+    "n_identity_thresholds": 37,
+    "min_samples": 20
+  },
+  "config_hash": "7b938244785638ae"
+}

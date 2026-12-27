@@ -1,0 +1,2 @@
+variant,roc_auc,pr_auc,n_pos,n_neg,score_direction,config_hash
+ball_per_identity,0.7256356469225992,0.1648478439555361,1427,34185,higher_is_more_anomalous,7b938244785638ae
