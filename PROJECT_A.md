@@ -85,13 +85,20 @@ mismatch. The primary objective is to **increase attack recall at a fixed false-
 | E0/E1 ball baseline | 0.745 | 0.438 |
 | E2 ellipsoid | **0.863** | 0.378 |
 | E3 relation-only (corrected) | 0.678 | 0.001 |
-| E4 embedding+relation | **0.783** | 0.302 |
-| E5 combined+calibrated | **0.783** | 0.302 |
-| E6 combined+soft mismatch | 0.783 | 0.302 |
+| E4 embedding+relation | **0.782** | 0.302 |
+| E5 combined+calibrated | **0.782** | 0.302 |
+| E6 combined+soft mismatch | 0.782 | 0.302 |
 
-The fused Project A score (E4/E5) beats the ball baseline (0.783 vs 0.745), confirming the
+The fused Project A score (E4/E5) beats the ball baseline (0.782 vs 0.745), confirming the
 relation branch adds discriminative information. The ellipsoid (E2) remains the strongest single
 detector.
+
+> **Kaggle-confirmed (run `52052328033`, completed 2026-12-27 in 4h37m, status `success`).**
+> E5 combined+calibrated ROC-AUC **0.782** — the upgrade from the old 0.50 is confirmed on the
+> real CADETS-E3 dataset. All three fixes that previously caused 6-hour cancellations are in
+> place: (1) vectorised conformal p-values (157× faster), (2) vectorised calibration p-values,
+> (3) the `pa_10_ablation.ipynb` IndexError fix. The pipeline now completes in ~4h37m, well under
+> the 6-hour session limit.
 
 ## Tests
 

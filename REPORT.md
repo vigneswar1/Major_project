@@ -259,13 +259,18 @@ modules in `src/project_a/`:
 | **E0/E1** | Ball baseline (embedding only) | 0.745 | 0.438 |
 | **E2** | Original ellipsoid defence | **0.863** | 0.378 |
 | **E3** | Relation branch only (direction-corrected) | 0.678 | 0.001 |
-| **E4** | Embedding + relation fusion | **0.783** | 0.302 |
-| **E5** | Combined + pooled conformal calibration | **0.783** | 0.302 |
-| **E6** | E5 + soft identity-mismatch check | 0.783 | 0.302 |
+| **E4** | Embedding + relation fusion | **0.782** | 0.302 |
+| **E5** | Combined + pooled conformal calibration | **0.782** | 0.302 |
+| **E6** | E5 + soft identity-mismatch check | 0.782 | 0.302 |
 
-The fused Project A score (E4/E5) **beats the ball baseline** (0.783 vs 0.745) and shows the
+The fused Project A score (E4/E5) **beats the ball baseline** (0.782 vs 0.745) and shows the
 relation branch adds discriminative information. The ellipsoid (E2, 0.863) remains the strongest
 single detector.
+
+> **Kaggle-confirmed (run `52052328033`, completed 2026-12-27 in 4h37m, status `success`).**
+> E5 combined+calibrated ROC-AUC **0.782** on the real CADETS-E3 dataset, confirming the upgrade
+> from the old 0.50. All three cancellation-causing fixes are in place and the pipeline now
+> completes in ~4h37m, well under the 6-hour session limit.
 
 ### 9.3 Key finding — calibration scope
 
@@ -277,7 +282,7 @@ signal. This is the A10 ablation:
 
 | A10 variant | ROC-AUC | recall@5% FPR |
 | --- | --- | --- |
-| **Pooled** (selected) | **0.783** | 0.302 |
+| **Pooled** (selected) | **0.782** | 0.302 |
 | Per-identity | 0.505 | 0.108 |
 
 ### 9.4 Ablation summary (A1–A10)
@@ -286,15 +291,15 @@ signal. This is the A10 ablation:
 | --- | --- |
 | A1 embedding only | 0.741 |
 | A2 relation only (corrected) | 0.678 |
-| A4 full fusion (λ=0.5) | **0.783** |
-| A5 λ=0.5 (best in sweep) | **0.783** |
-| A10 pooled calibration | **0.783** |
+| A4 full fusion (λ=0.5) | **0.782** |
+| A5 λ=0.5 (best in sweep) | **0.782** |
+| A10 pooled calibration | **0.782** |
 | A10 per-identity calibration | 0.505 |
 
 ### 9.5 Honest assessment
 
 The ICRA extension is fully implemented and the relation branch contributes **positively** to
-detection (E5 0.783 > E0/E1 0.745). However, the relation branch alone (E3) is weak — attacks that
+detection (E5 0.782 > E0/E1 0.745). However, the relation branch alone (E3) is weak — attacks that
 imitate normal interaction patterns receive low surprise scores, so the relation signal is
 anti-correlated with attacks and must be inverted. The ellipsoid (E2, 0.863) remains the
 strongest detector; the fused Project A score closes most of the gap while adding an independent

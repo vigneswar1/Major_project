@@ -27,7 +27,11 @@ modified; every number is backed by a saved `results/` artifact.
   which compares every observation against the full benign reference set, preserving the signal
   (AUC 0.78). Also set `PA_FUSION_LAMBDA_DEFAULT=0.5` (was 0.8) — with the relation score
   inverted (attacks mimic normal behaviour → low surprise), λ=0.5 gives the best combined AUC.
-  Verified on real data: **E5 AUC 0.50 → 0.78**.
+  Verified on real data: **E5 AUC 0.50 → 0.782** (Kaggle-confirmed, run `52052328033`,
+  completed 2026-12-27 in 4h37m, status `success`). All three previously-cancelling fixes are in
+  place: vectorised conformal p-values (157× faster), vectorised calibration p-values, and the
+  `pa_10_ablation.ipynb` IndexError fix. GNN_STEPS reduced 300→200 (loss plateaus; ~33% faster).
+  The pipeline now completes in ~4h37m, well under the 6-hour session limit.
 - **A1–A10 ablation matrix** (`src/project_a/ablation.py`). A1–A5 now use ECDF normalisation +
   direction inversion (matching the real pipeline). A10 compares pooled vs per-identity calibration
   scope. Notebooks `pa_00`–`pa_10`.
